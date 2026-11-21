@@ -22,7 +22,12 @@ def find_project_root(start: Path | None = None) -> Path:
     raise ContractError("could not find a PaperLab project root")
 
 
-def load_contract(project_root: Path, slug: str, fixture_id: str) -> RunContract:
+def load_contract(
+    project_root: Path,
+    slug: str,
+    fixture_id: str,
+    implementation_id: str = "valid",
+) -> RunContract:
     pack = (project_root / "papers" / slug).resolve()
     if not pack.is_dir() or pack.parent != (project_root / "papers").resolve():
         raise ContractError(f"unknown paper pack: {slug}")
@@ -38,7 +43,7 @@ def load_contract(project_root: Path, slug: str, fixture_id: str) -> RunContract
     if fixture_id not in fixtures:
         raise ContractError(f"unknown fixture: {fixture_id}")
 
-    script = _pack_file(pack, contract["script"])
+    script = _implementation_script(pack, contract, implementation_id)
     fixture = _pack_file(pack, fixtures[fixture_id]["input"])
     tolerance = _finite_nonnegative(contract.get("absolute_tolerance"), "absolute_tolerance")
     comparisons = tuple(
@@ -74,6 +79,7 @@ def load_contract(project_root: Path, slug: str, fixture_id: str) -> RunContract
         timeout_seconds=_finite_positive(contract.get("timeout_seconds"), "timeout_seconds"),
         result_name=contract["result_path"],
         comparisons=comparisons,
+        implementation_id=implementation_id,
     )
 
 
@@ -90,6 +96,19 @@ def _pack_file(pack: Path, relative: str) -> Path:
     if not path.is_relative_to(pack) or not path.is_file():
         raise ContractError(f"pack file is missing or escapes the pack: {relative}")
     return path
+
+
+def _implementation_script(pack: Path, contract: dict, implementation_id: str) -> Path:
+    if implementation_id == "valid":
+        return _pack_file(pack, contract["script"])
+    mutants = contract.get("mutant", [])
+    by_id = {item.get("id"): item for item in mutants}
+    if len(by_id) != len(mutants):
+        raise ContractError("mutant implementation IDs must be unique")
+    selected = by_id.get(implementation_id)
+    if selected is None:
+        raise ContractError(f"unknown implementation: {implementation_id}")
+    return _pack_file(pack, selected["script"])
 
 
 def _finite_number(value: object, label: str) -> float:

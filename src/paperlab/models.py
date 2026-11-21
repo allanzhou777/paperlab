@@ -22,6 +22,7 @@ class RunContract:
     timeout_seconds: float
     result_name: str
     comparisons: tuple[Comparison, ...]
+    implementation_id: str = "valid"
 
 
 @dataclass(frozen=True)

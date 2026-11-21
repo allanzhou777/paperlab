@@ -17,6 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser = subparsers.add_parser("run", help="run one reviewed paper-pack fixture")
     run_parser.add_argument("paper")
     run_parser.add_argument("--fixture", choices=("public", "challenge"), default="public")
+    run_parser.add_argument("--implementation", default="valid")
     return parser
 
 
@@ -24,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         root = find_project_root()
-        contract = load_contract(root, args.paper, args.fixture)
+        contract = load_contract(root, args.paper, args.fixture, args.implementation)
         provenance = collect_provenance(root)
         run = run_experiment(root, contract)
         metrics = collect_metrics(

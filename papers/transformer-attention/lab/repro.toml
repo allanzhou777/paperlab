@@ -11,6 +11,26 @@ tolerance_status = "provisional-pending-cross-platform-measurement"
 oracle = "lab/oracle/expected.json"
 trust_boundary = "committed-pack-local-python"
 
+[[mutant]]
+id = "missing-scale"
+script = "lab/mutants/missing_scale.py"
+
+[[mutant]]
+id = "wrong-softmax-axis"
+script = "lab/mutants/wrong_softmax_axis.py"
+
+[[mutant]]
+id = "wrong-product"
+script = "lab/mutants/wrong_product.py"
+
+[[mutant]]
+id = "mask-after-softmax"
+script = "lab/mutants/mask_after_softmax.py"
+
+[[mutant]]
+id = "missing-mask"
+script = "lab/mutants/missing_mask.py"
+
 [[fixture]]
 id = "public"
 input = "lab/fixtures/public.json"

@@ -40,12 +40,12 @@ Exit: valid public/challenge runs pass through the installed CLI; an incorrect l
 
 Exit: every infrastructure fault fails for its declared reason, especially stale output and good-looking output from a failed process.
 
-## Gate 3 - Domain mutations
+## Gate 3 - Domain mutations (complete)
 
-1. Add missing-scale, wrong-softmax-axis, wrong-product, mask-after-softmax, and missing-mask mutants.
-2. Run every mutant only through the public CLI and frozen oracle.
-3. Record which metric discriminates each mutation.
-4. Tighten or widen tolerance only from measured macOS/Linux evidence.
+- [x] Add missing-scale, wrong-softmax-axis, wrong-product, mask-after-softmax, and missing-mask mutants.
+- [x] Run every mutant only through the public CLI and frozen oracle.
+- [x] Record which metric discriminates each mutation.
+- [x] Retain the provisional tolerance after macOS measurements; make no unsupported Linux claim or tolerance change.
 
 Exit: valid code passes and every realistic attention mutant is rejected for the expected reason.
 

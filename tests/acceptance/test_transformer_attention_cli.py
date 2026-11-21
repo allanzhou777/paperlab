@@ -27,6 +27,7 @@ def test_installed_cli_matches_frozen_public_and_challenge_oracles() -> None:
         receipt = json.loads(result.stdout)
         assert receipt["paper_id"] == "vaswani-2017-transformer"
         assert receipt["fixture_id"] == fixture_id
+        assert receipt["implementation_id"] == "valid"
         assert receipt["verdict"] == "PASS"
         assert receipt["reason_codes"] == []
         assert receipt["provenance"]["clean"] is True

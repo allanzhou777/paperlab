@@ -73,6 +73,15 @@ def test_reproduction_targets_equal_independent_oracle() -> None:
     assert contract["trust_boundary"] == "committed-pack-local-python"
     assert fixture_ids == set(expected)
     assert (PACK / contract["script"]).is_file()
+    mutant_ids = {mutant["id"] for mutant in contract["mutant"]}
+    assert mutant_ids == {
+        "missing-scale",
+        "wrong-softmax-axis",
+        "wrong-product",
+        "mask-after-softmax",
+        "missing-mask",
+    }
+    assert all((PACK / mutant["script"]).is_file() for mutant in contract["mutant"])
 
     actual = {fixture_id: {} for fixture_id in fixture_ids}
     for comparison in contract["comparison"]:
