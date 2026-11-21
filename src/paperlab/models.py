@@ -14,6 +14,9 @@ class RunContract:
     paper_id: str
     claim_id: str
     fixture_id: str
+    pack_directory: Path
+    contract_path: Path
+    oracle_path: Path
     script: Path
     fixture: Path
     timeout_seconds: float
@@ -27,8 +30,20 @@ class RunResult:
     run_directory: Path
     output_path: Path
     return_code: int
-    stdout: str
-    stderr: str
+    argv: tuple[str, ...]
+    started_at: str
+    ended_at: str
+    duration_seconds: float
+    stdout_path: Path
+    stderr_path: Path
+
+
+@dataclass(frozen=True)
+class Provenance:
+    commit: str
+    clean: bool
+    python_version: str
+    platform: str
 
 
 @dataclass(frozen=True)

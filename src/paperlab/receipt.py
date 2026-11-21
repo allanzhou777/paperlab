@@ -1,12 +1,16 @@
 import json
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 
-from .models import Evaluation, RunContract, RunResult
+from .models import Evaluation, Provenance, RunContract, RunResult
 
 
 def write_receipts(
-    contract: RunContract, run: RunResult, evaluation: Evaluation
+    contract: RunContract,
+    run: RunResult,
+    evaluation: Evaluation,
+    provenance: Provenance,
 ) -> tuple[dict, Path, Path]:
     json_path = run.run_directory / "receipt.json"
     markdown_path = run.run_directory / "receipt.md"
@@ -17,6 +21,26 @@ def write_receipts(
         "fixture_id": contract.fixture_id,
         "run_id": run.run_id,
         "verdict": evaluation.verdict,
+        "reason_codes": [] if evaluation.verdict == "PASS" else ["METRIC_MISMATCH"],
+        "provenance": asdict(provenance),
+        "execution": {
+            "argv": list(run.argv),
+            "pack_directory": str(contract.pack_directory),
+            "run_directory": str(run.run_directory),
+            "started_at": run.started_at,
+            "ended_at": run.ended_at,
+            "duration_seconds": run.duration_seconds,
+            "return_code": run.return_code,
+        },
+        "hashes": {
+            "contract_sha256": _sha256_file(contract.contract_path),
+            "oracle_sha256": _sha256_file(contract.oracle_path),
+            "fixture_sha256": _sha256_file(contract.fixture),
+            "script_sha256": _sha256_file(contract.script),
+            "result_sha256": _sha256_file(run.output_path),
+            "stdout_sha256": _sha256_file(run.stdout_path),
+            "stderr_sha256": _sha256_file(run.stderr_path),
+        },
         "metrics": [asdict(decision) for decision in evaluation.decisions],
         "limitations": [
             "Gate 1 does not yet enforce clean Git state or hardened freshness checks.",
@@ -38,6 +62,8 @@ def _render_markdown(payload: dict) -> str:
         f"- Claim: `{payload['claim_id']}`",
         f"- Fixture: `{payload['fixture_id']}`",
         f"- Run: `{payload['run_id']}`",
+        f"- Commit: `{payload['provenance']['commit']}`",
+        f"- Clean tree: `{payload['provenance']['clean']}`",
         "",
         "## Comparisons",
         "",
@@ -53,3 +79,11 @@ def _render_markdown(payload: dict) -> str:
     lines.extend(["", "## Limitations", ""])
     lines.extend(f"- {limitation}" for limitation in payload["limitations"])
     return "\n".join(lines) + "\n"
+
+
+def _sha256_file(path: Path) -> str:
+    digest = sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(65_536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()

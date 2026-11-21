@@ -2,10 +2,13 @@ import argparse
 import json
 import sys
 
-from .contract import ContractError, find_project_root, load_contract
+from .collector import collect_metrics
+from .contract import find_project_root, load_contract
+from .errors import PaperLabError
 from .evaluator import evaluate
+from .provenance import collect_provenance
 from .receipt import write_receipts
-from .runner import RunError, run_experiment
+from .runner import run_experiment
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -22,11 +25,41 @@ def main(argv: list[str] | None = None) -> int:
     try:
         root = find_project_root()
         contract = load_contract(root, args.paper, args.fixture)
-        run, metrics = run_experiment(root, contract)
+        provenance = collect_provenance(root)
+        run = run_experiment(root, contract)
+        metrics = collect_metrics(
+            run.output_path,
+            run.run_directory,
+            run.run_id,
+            {comparison.metric for comparison in contract.comparisons},
+        )
         evaluation = evaluate(contract.comparisons, metrics)
-        receipt, _, _ = write_receipts(contract, run, evaluation)
-    except (ContractError, RunError, OSError) as error:
-        print(f"paperlab: {error}", file=sys.stderr)
+        receipt, _, _ = write_receipts(contract, run, evaluation, provenance)
+    except PaperLabError as error:
+        print(
+            json.dumps(
+                {
+                    "verdict": "FAIL",
+                    "reason_codes": [error.reason_code],
+                    "message": error.message,
+                },
+                sort_keys=True,
+            ),
+            file=sys.stderr,
+        )
+        return 2
+    except OSError as error:
+        print(
+            json.dumps(
+                {
+                    "verdict": "FAIL",
+                    "reason_codes": ["INTERNAL_ERROR"],
+                    "message": str(error),
+                },
+                sort_keys=True,
+            ),
+            file=sys.stderr,
+        )
         return 2
 
     print(json.dumps(receipt, sort_keys=True))

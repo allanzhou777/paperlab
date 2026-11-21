@@ -28,15 +28,15 @@ Exit evidence: another person can audit every expected value without importing p
 
 Exit: valid public/challenge runs pass through the installed CLI; an incorrect literal fails.
 
-## Gate 2 - Freshness and failure integrity
+## Gate 2 - Freshness and failure integrity (complete)
 
-1. Create unique run directories under ignored `.paperlab/runs/`.
-2. Require a clean Git tree and record commit/runtime provenance.
-3. Bind output to the current run ID and reject pre-existing output.
-4. Enforce path containment after symlink resolution.
-5. Enforce timeout and nonzero-exit precedence over plausible output.
-6. Strictly parse size-limited JSON; reject duplicate keys, booleans, unknown fields, `NaN`, and infinities.
-7. Hash contract, fixture, script, result, and logs; emit stable failure reason codes.
+- [x] Create unique run directories under ignored `.paperlab/runs/`.
+- [x] Require a clean Git tree and record commit/runtime provenance.
+- [x] Bind output to the current run ID and reject pre-existing output.
+- [x] Enforce path containment after symlink resolution.
+- [x] Enforce timeout and nonzero-exit precedence over plausible output.
+- [x] Strictly parse size-limited JSON; reject duplicate keys, booleans, unknown fields, `NaN`, and infinities.
+- [x] Hash contract, fixture, script, result, and logs; emit stable failure reason codes.
 
 Exit: every infrastructure fault fails for its declared reason, especially stale output and good-looking output from a failed process.
 

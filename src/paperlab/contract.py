@@ -3,11 +3,15 @@ import math
 import tomllib
 from pathlib import Path
 
+from .errors import PaperLabError
 from .models import Comparison, RunContract
 
 
-class ContractError(ValueError):
+class ContractError(PaperLabError):
     """The selected paper pack does not satisfy the Gate 1 contract."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__("CONTRACT_INVALID", message)
 
 
 def find_project_root(start: Path | None = None) -> Path:
@@ -51,7 +55,8 @@ def load_contract(project_root: Path, slug: str, fixture_id: str) -> RunContract
     if len({item.metric for item in comparisons}) != len(comparisons):
         raise ContractError(f"fixture {fixture_id} contains duplicate comparison metrics")
 
-    expected = json.loads(_pack_file(pack, contract["oracle"]).read_text())
+    oracle_path = _pack_file(pack, contract["oracle"])
+    expected = json.loads(oracle_path.read_text())
     oracle_metrics = expected.get("fixtures", {}).get(fixture_id)
     frozen_targets = {item.metric: item.target for item in comparisons}
     if oracle_metrics != frozen_targets:
@@ -61,9 +66,12 @@ def load_contract(project_root: Path, slug: str, fixture_id: str) -> RunContract
         paper_id=paper["id"],
         claim_id=contract["claim_id"],
         fixture_id=fixture_id,
+        pack_directory=pack,
+        contract_path=(pack / paper["lab"]["contract"]).resolve(),
+        oracle_path=oracle_path,
         script=script,
         fixture=fixture,
-        timeout_seconds=_finite_nonnegative(contract.get("timeout_seconds"), "timeout_seconds"),
+        timeout_seconds=_finite_positive(contract.get("timeout_seconds"), "timeout_seconds"),
         result_name=contract["result_path"],
         comparisons=comparisons,
     )
@@ -97,4 +105,11 @@ def _finite_nonnegative(value: object, label: str) -> float:
     number = _finite_number(value, label)
     if number < 0:
         raise ContractError(f"{label} must be nonnegative")
+    return number
+
+
+def _finite_positive(value: object, label: str) -> float:
+    number = _finite_number(value, label)
+    if number <= 0:
+        raise ContractError(f"{label} must be positive")
     return number
