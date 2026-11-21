@@ -72,7 +72,7 @@ def test_reproduction_targets_equal_independent_oracle() -> None:
     assert contract["executor"] == "python-script"
     assert contract["trust_boundary"] == "committed-pack-local-python"
     assert fixture_ids == set(expected)
-    assert not (PACK / contract["script"]).exists(), "Gate 0 must not implement experiment.py"
+    assert (PACK / contract["script"]).is_file()
 
     actual = {fixture_id: {} for fixture_id in fixture_ids}
     for comparison in contract["comparison"]:

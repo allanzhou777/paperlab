@@ -1,0 +1,100 @@
+import json
+import math
+import tomllib
+from pathlib import Path
+
+from .models import Comparison, RunContract
+
+
+class ContractError(ValueError):
+    """The selected paper pack does not satisfy the Gate 1 contract."""
+
+
+def find_project_root(start: Path | None = None) -> Path:
+    candidate = (start or Path.cwd()).resolve()
+    for directory in (candidate, *candidate.parents):
+        if (directory / "pyproject.toml").is_file() and (directory / "papers").is_dir():
+            return directory
+    raise ContractError("could not find a PaperLab project root")
+
+
+def load_contract(project_root: Path, slug: str, fixture_id: str) -> RunContract:
+    pack = (project_root / "papers" / slug).resolve()
+    if not pack.is_dir() or pack.parent != (project_root / "papers").resolve():
+        raise ContractError(f"unknown paper pack: {slug}")
+
+    paper = _load_toml(pack / "paper.toml")
+    contract = _load_toml(pack / paper["lab"]["contract"])
+    if contract.get("executor") != "python-script":
+        raise ContractError("Gate 1 supports only executor='python-script'")
+    if contract.get("paper_id") != paper.get("id"):
+        raise ContractError("paper and reproduction contract IDs disagree")
+
+    fixtures = {item["id"]: item for item in contract.get("fixture", [])}
+    if fixture_id not in fixtures:
+        raise ContractError(f"unknown fixture: {fixture_id}")
+
+    script = _pack_file(pack, contract["script"])
+    fixture = _pack_file(pack, fixtures[fixture_id]["input"])
+    tolerance = _finite_nonnegative(contract.get("absolute_tolerance"), "absolute_tolerance")
+    comparisons = tuple(
+        Comparison(
+            metric=item["metric"],
+            target=_finite_number(item.get("target"), f"target for {item.get('metric')}"),
+            absolute_tolerance=tolerance,
+        )
+        for item in contract.get("comparison", [])
+        if item.get("fixture") == fixture_id
+    )
+    if not comparisons:
+        raise ContractError(f"fixture {fixture_id} has no comparisons")
+    if len({item.metric for item in comparisons}) != len(comparisons):
+        raise ContractError(f"fixture {fixture_id} contains duplicate comparison metrics")
+
+    expected = json.loads(_pack_file(pack, contract["oracle"]).read_text())
+    oracle_metrics = expected.get("fixtures", {}).get(fixture_id)
+    frozen_targets = {item.metric: item.target for item in comparisons}
+    if oracle_metrics != frozen_targets:
+        raise ContractError("reproduction targets disagree with the independent oracle")
+
+    return RunContract(
+        paper_id=paper["id"],
+        claim_id=contract["claim_id"],
+        fixture_id=fixture_id,
+        script=script,
+        fixture=fixture,
+        timeout_seconds=_finite_nonnegative(contract.get("timeout_seconds"), "timeout_seconds"),
+        result_name=contract["result_path"],
+        comparisons=comparisons,
+    )
+
+
+def _load_toml(path: Path) -> dict:
+    try:
+        with path.open("rb") as stream:
+            return tomllib.load(stream)
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise ContractError(f"cannot load {path}: {error}") from error
+
+
+def _pack_file(pack: Path, relative: str) -> Path:
+    path = (pack / relative).resolve()
+    if not path.is_relative_to(pack) or not path.is_file():
+        raise ContractError(f"pack file is missing or escapes the pack: {relative}")
+    return path
+
+
+def _finite_number(value: object, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ContractError(f"{label} must be numeric")
+    number = float(value)
+    if not math.isfinite(number):
+        raise ContractError(f"{label} must be finite")
+    return number
+
+
+def _finite_nonnegative(value: object, label: str) -> float:
+    number = _finite_number(value, label)
+    if number < 0:
+        raise ContractError(f"{label} must be nonnegative")
+    return number

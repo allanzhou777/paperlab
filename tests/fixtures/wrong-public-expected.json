@@ -1,0 +1,11 @@
+{
+  "unmasked_output_0_0": 99.0,
+  "unmasked_output_0_1": 1.3209538026933725,
+  "unmasked_output_1_0": 0.6604769013466862,
+  "unmasked_output_1_1": 2.6790461973066275,
+  "causal_output_0_0": 2.0,
+  "causal_output_0_1": 0.0,
+  "causal_output_1_0": 0.6604769013466862,
+  "causal_output_1_1": 2.6790461973066275,
+  "causal_future_weight_0_1": 0.0
+}

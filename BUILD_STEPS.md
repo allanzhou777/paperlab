@@ -16,15 +16,15 @@ This checklist is the execution view of [PLAN.md](PLAN.md). Finish each gate bef
 
 Exit evidence: another person can audit every expected value without importing production code.
 
-## Gate 1 - Smallest vertical slice
+## Gate 1 - Smallest vertical slice (complete)
 
-1. Add `src/paperlab/` and the `paperlab` console entry point.
-2. Parse and validate `paper.toml`, `repro.toml`, fixtures, and expected metrics.
-3. Implement the standard-library attention experiment behind the frozen argument interface.
-4. Implement one absolute-tolerance evaluator.
-5. Emit canonical `receipt.json`; render `receipt.md` from that record.
-6. Make the Gate 0 black-box test pass for public and challenge fixtures.
-7. Add one deliberately wrong expected value and prove it fails.
+- [x] Add `src/paperlab/` and the `paperlab` console entry point.
+- [x] Parse and validate `paper.toml`, `repro.toml`, fixtures, and expected metrics.
+- [x] Implement the standard-library attention experiment behind the frozen argument interface.
+- [x] Implement one absolute-tolerance evaluator.
+- [x] Emit canonical `receipt.json`; render `receipt.md` from that record.
+- [x] Make the Gate 0 black-box test pass for public and challenge fixtures.
+- [x] Add one deliberately wrong expected value and prove it fails.
 
 Exit: valid public/challenge runs pass through the installed CLI; an incorrect literal fails.
 
