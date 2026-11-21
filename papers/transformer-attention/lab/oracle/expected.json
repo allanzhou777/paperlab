@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "source": "derivation.md",
+  "fixtures": {
+    "public": {
+      "unmasked_output_0_0": 1.3395230986533138,
+      "unmasked_output_0_1": 1.3209538026933725,
+      "unmasked_output_1_0": 0.6604769013466862,
+      "unmasked_output_1_1": 2.6790461973066275,
+      "causal_output_0_0": 2.0,
+      "causal_output_0_1": 0.0,
+      "causal_output_1_0": 0.6604769013466862,
+      "causal_output_1_1": 2.6790461973066275,
+      "causal_future_weight_0_1": 0.0
+    },
+    "challenge": {
+      "unmasked_output_0_0": 1.6044483707191437,
+      "unmasked_output_0_1": 0.7966637219606423,
+      "unmasked_output_1_0": 0.4422163710541239,
+      "unmasked_output_1_1": 1.5553109517692845,
+      "unmasked_output_2_0": 0.7040831448713941,
+      "unmasked_output_2_1": 1.291979935474102,
+      "causal_output_0_0": 1.0,
+      "causal_output_0_1": 0.0,
+      "causal_output_1_0": 0.19557031749304313,
+      "causal_output_1_1": 1.6088593650139138,
+      "causal_output_2_0": 0.7040831448713941,
+      "causal_output_2_1": 1.291979935474102,
+      "causal_future_weight_0_1": 0.0,
+      "causal_future_weight_0_2": 0.0,
+      "causal_future_weight_1_2": 0.0
+    }
+  }
+}

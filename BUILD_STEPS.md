@@ -1,0 +1,83 @@
+# PaperLab Build Steps
+
+This checklist is the execution view of [PLAN.md](PLAN.md). Finish each gate before starting the next; each gate should be one small reviewable commit.
+
+## Gate 0 - Claim and oracle (complete)
+
+- [x] Create the Python 3.11+ `uv` project with no runtime dependencies.
+- [x] Snapshot the 26 visible Aman resources from 2026-11-20 without claiming they are Sutskever's authenticated list.
+- [x] Record the dependency-aware curriculum separately from catalog order.
+- [x] Freeze the Transformer paper identity, supported claim, non-claims, and sources.
+- [x] Freeze asymmetric 2x2 public and 3x3 challenge fixtures.
+- [x] Show the independent arithmetic and literal expected metrics.
+- [x] Freeze the trusted-script reproduction contract.
+- [x] Add contract tests and a black-box acceptance test.
+- [x] Confirm that contract tests pass and the only acceptance failure is the intentionally missing CLI.
+
+Exit evidence: another person can audit every expected value without importing production code.
+
+## Gate 1 - Smallest vertical slice
+
+1. Add `src/paperlab/` and the `paperlab` console entry point.
+2. Parse and validate `paper.toml`, `repro.toml`, fixtures, and expected metrics.
+3. Implement the standard-library attention experiment behind the frozen argument interface.
+4. Implement one absolute-tolerance evaluator.
+5. Emit canonical `receipt.json`; render `receipt.md` from that record.
+6. Make the Gate 0 black-box test pass for public and challenge fixtures.
+7. Add one deliberately wrong expected value and prove it fails.
+
+Exit: valid public/challenge runs pass through the installed CLI; an incorrect literal fails.
+
+## Gate 2 - Freshness and failure integrity
+
+1. Create unique run directories under ignored `.paperlab/runs/`.
+2. Require a clean Git tree and record commit/runtime provenance.
+3. Bind output to the current run ID and reject pre-existing output.
+4. Enforce path containment after symlink resolution.
+5. Enforce timeout and nonzero-exit precedence over plausible output.
+6. Strictly parse size-limited JSON; reject duplicate keys, booleans, unknown fields, `NaN`, and infinities.
+7. Hash contract, fixture, script, result, and logs; emit stable failure reason codes.
+
+Exit: every infrastructure fault fails for its declared reason, especially stale output and good-looking output from a failed process.
+
+## Gate 3 - Domain mutations
+
+1. Add missing-scale, wrong-softmax-axis, wrong-product, mask-after-softmax, and missing-mask mutants.
+2. Run every mutant only through the public CLI and frozen oracle.
+3. Record which metric discriminates each mutation.
+4. Tighten or widen tolerance only from measured macOS/Linux evidence.
+
+Exit: valid code passes and every realistic attention mutant is rejected for the expected reason.
+
+## Gate 4 - Learning loop
+
+1. Add 12-15 reviewed questions covering motivation, Equation 1, masking, architecture, evidence, and limitations.
+2. Implement persisted states from orientation through reflection.
+3. Require prediction before execution and explicit contract approval.
+4. Delay answer reveal until response or skip; retain original and revised answers.
+5. Auto-check only frozen objective answers; use structured self-review for prose.
+6. Add resume, export, misconception log, and review queue.
+7. Add a reviewed replay transcript that demonstrates the workflow without claiming a person learned.
+
+Exit: an interrupted session resumes correctly and deterministic replay traverses every state.
+
+## Gate 5 - Control and defense
+
+1. Preserve the attention-contract and fresh-result human/agent decision records.
+2. Record the first real correction, rejection, redesign, or measured scope cut; do not manufacture one.
+3. Add `docs/CLAIMS.md`, final `LIMITATIONS.md`, reference receipts, setup instructions, and `scripts/demo-check`.
+4. Prove offline execution after setup from a clean pinned commit.
+5. Rehearse the defense: study replay, prediction, approval, valid PASS, expected mutant rejection, decision trace, trust boundary, and unsupported case.
+
+Exit: the offline suite passes and the demo exits zero only after one fresh valid PASS and one expected invalid rejection.
+
+## Post-course expansion
+
+Only after Gate 5 and real use of the first pack:
+
+1. Add a second pack chosen to pressure-test the abstraction, not inflate paper count.
+2. Add pack-authoring lint, prerequisite navigation, and prediction-versus-receipt views.
+3. Consider optional non-authoritative LLM follow-ups.
+4. Continue versioned catalog snapshots rather than rewriting old provenance.
+
+Still excluded: arbitrary repository execution, shell commands, automatic scientific thresholds, free-form mastery grading, mandatory hosted models, PDF scraping, GPU orchestration, and a web UI.

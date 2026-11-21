@@ -1,0 +1,42 @@
+schema_version = 1
+id = "vaswani-2017-transformer"
+slug = "transformer-attention"
+title = "Attention Is All You Need"
+authors = [
+  "Ashish Vaswani",
+  "Noam Shazeer",
+  "Niki Parmar",
+  "Jakob Uszkoreit",
+  "Llion Jones",
+  "Aidan N. Gomez",
+  "Lukasz Kaiser",
+  "Illia Polosukhin",
+]
+year = 2017
+venue = "NeurIPS 2017"
+canonical_url = "https://arxiv.org/abs/1706.03762"
+source_version = "arXiv:1706.03762v7"
+catalog_ids = ["aman-top-30-2026-11-20"]
+catalog_resource_id = "attention-is-all-you-need"
+topics = ["attention", "sequence-modeling", "transformers"]
+prerequisite_concepts = ["linear-algebra", "softmax", "encoder-decoder-models"]
+demonstration_class = "mechanism_oracle"
+compute_class = "cpu-tiny"
+
+supported_claim = "A standard-library implementation agrees with independent scaled dot-product-attention literals on two fixed inputs and assigns zero causal attention to future positions."
+
+non_claims = [
+  "This does not reproduce WMT BLEU scores or full Transformer training.",
+  "This does not establish generalization, throughput, or training efficiency.",
+  "This does not prove the paper's historical importance or scientific validity.",
+  "This does not prove that a learner mastered the paper.",
+]
+
+[source]
+sources = "SOURCES.md"
+limitations = "LIMITATIONS.md"
+
+[lab]
+contract = "lab/repro.toml"
+oracle = "lab/oracle/expected.json"
+derivation = "lab/oracle/derivation.md"

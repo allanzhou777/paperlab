@@ -1,0 +1,55 @@
+schema_version = 1
+id = "foundational-default"
+catalog = "aman-top-30-2026-11-20"
+note = "Suggested prerequisite phases; catalog membership does not imply an authenticated Sutskever list."
+
+[[phase]]
+number = 0
+name = "Working vocabulary"
+resources = ["cs231n"]
+
+[[phase]]
+number = 1
+name = "Vision and trainability"
+resources = ["alexnet", "resnet", "identity-mappings-resnets", "dilated-convolutions-context-aggregation"]
+
+[[phase]]
+number = 2
+name = "Recurrence and early attention"
+resources = ["unreasonable-effectiveness-rnns", "understanding-lstm-networks", "recurrent-neural-network-regularization", "neural-machine-translation-align-translate"]
+
+[[phase]]
+number = 3
+name = "Attention and variable structures"
+resources = ["attention-is-all-you-need", "pointer-networks", "order-matters-sequence-to-sequence-sets"]
+
+[[phase]]
+number = 4
+name = "Memory relations and graphs"
+resources = ["neural-turing-machines", "relation-networks", "relational-recurrent-neural-networks", "neural-message-passing-quantum-chemistry"]
+
+[[phase]]
+number = 5
+name = "Representation speech and scale"
+resources = ["variational-lossy-autoencoder", "deep-speech-2", "gpipe", "neural-scaling-laws"]
+
+[[phase]]
+number = 6
+name = "Description length complexity and intelligence"
+resources = ["keeping-neural-networks-simple-mdl", "mdl-tutorial", "kolmogorov-complexity-randomness", "first-law-complexodynamics", "coffee-automaton", "machine-super-intelligence"]
+
+[[prerequisite]]
+resource = "identity-mappings-resnets"
+requires = ["resnet"]
+
+[[prerequisite]]
+resource = "attention-is-all-you-need"
+requires = ["neural-machine-translation-align-translate"]
+
+[[prerequisite]]
+resource = "pointer-networks"
+requires = ["neural-machine-translation-align-translate", "attention-is-all-you-need"]
+
+[[prerequisite]]
+resource = "neural-message-passing-quantum-chemistry"
+requires = ["relation-networks"]

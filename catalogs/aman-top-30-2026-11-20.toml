@@ -1,0 +1,137 @@
+schema_version = 1
+id = "aman-top-30-2026-11-20"
+title = "Aman AI Top 30 snapshot"
+source_url = "https://aman.ai/primers/ai/top-30-papers/"
+snapshot_date = "2026-11-20"
+visible_entry_count = 26
+provenance_note = "Community curriculum snapshot; not an authenticated copy of Sutskever's private list to Carmack."
+
+[[resource]]
+id = "first-law-complexodynamics"
+title = "The First Law of Complexodynamics"
+resource_type = "article"
+
+[[resource]]
+id = "unreasonable-effectiveness-rnns"
+title = "The Unreasonable Effectiveness of Recurrent Neural Networks"
+resource_type = "article"
+
+[[resource]]
+id = "understanding-lstm-networks"
+title = "Understanding LSTM Networks"
+resource_type = "article"
+
+[[resource]]
+id = "recurrent-neural-network-regularization"
+title = "Recurrent Neural Network Regularization"
+resource_type = "paper"
+
+[[resource]]
+id = "keeping-neural-networks-simple-mdl"
+title = "Keeping Neural Networks Simple by Minimizing the Description Length of the Weights"
+resource_type = "paper"
+
+[[resource]]
+id = "pointer-networks"
+title = "Pointer Networks"
+resource_type = "paper"
+
+[[resource]]
+id = "alexnet"
+title = "ImageNet Classification with Deep Convolutional Neural Networks"
+resource_type = "paper"
+
+[[resource]]
+id = "order-matters-sequence-to-sequence-sets"
+title = "Order Matters: Sequence to Sequence for Sets"
+resource_type = "paper"
+
+[[resource]]
+id = "gpipe"
+title = "GPipe: Easy Scaling with Micro-Batch Pipeline Parallelism"
+resource_type = "paper"
+
+[[resource]]
+id = "resnet"
+title = "Deep Residual Learning for Image Recognition"
+resource_type = "paper"
+
+[[resource]]
+id = "dilated-convolutions-context-aggregation"
+title = "Multi-Scale Context Aggregation by Dilated Convolutions"
+resource_type = "paper"
+
+[[resource]]
+id = "neural-message-passing-quantum-chemistry"
+title = "Neural Message Passing for Quantum Chemistry"
+resource_type = "paper"
+
+[[resource]]
+id = "attention-is-all-you-need"
+title = "Attention Is All You Need"
+resource_type = "paper"
+
+[[resource]]
+id = "neural-machine-translation-align-translate"
+title = "Neural Machine Translation by Jointly Learning to Align and Translate"
+resource_type = "paper"
+
+[[resource]]
+id = "identity-mappings-resnets"
+title = "Identity Mappings in Deep Residual Networks"
+resource_type = "paper"
+
+[[resource]]
+id = "relation-networks"
+title = "A Simple Neural Network Module for Relational Reasoning"
+resource_type = "paper"
+
+[[resource]]
+id = "variational-lossy-autoencoder"
+title = "Variational Lossy Autoencoder"
+resource_type = "paper"
+
+[[resource]]
+id = "relational-recurrent-neural-networks"
+title = "Relational Recurrent Neural Networks"
+resource_type = "paper"
+
+[[resource]]
+id = "coffee-automaton"
+title = "Quantifying the Rise and Fall of Complexity in Closed Systems: The Coffee Automaton"
+resource_type = "paper"
+
+[[resource]]
+id = "neural-turing-machines"
+title = "Neural Turing Machines"
+resource_type = "paper"
+
+[[resource]]
+id = "deep-speech-2"
+title = "Deep Speech 2: End-to-End Speech Recognition in English and Mandarin"
+resource_type = "paper"
+
+[[resource]]
+id = "neural-scaling-laws"
+title = "Scaling Laws for Neural Language Models"
+resource_type = "paper"
+
+[[resource]]
+id = "mdl-tutorial"
+title = "A Tutorial Introduction to the Minimum Description Length Principle"
+resource_type = "tutorial"
+
+[[resource]]
+id = "machine-super-intelligence"
+title = "Machine Super Intelligence"
+resource_type = "thesis"
+
+[[resource]]
+id = "kolmogorov-complexity-randomness"
+title = "Kolmogorov Complexity and Algorithmic Randomness"
+resource_type = "book"
+
+[[resource]]
+id = "cs231n"
+title = "Stanford CS231n Convolutional Neural Networks for Visual Recognition"
+resource_type = "course"

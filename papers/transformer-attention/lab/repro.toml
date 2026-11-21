@@ -1,0 +1,140 @@
+schema_version = 1
+paper_id = "vaswani-2017-transformer"
+claim_id = "scaled-dot-product-attention-v1"
+executor = "python-script"
+script = "lab/experiment.py"
+timeout_seconds = 5
+result_path = "metrics.json"
+seed = 0
+absolute_tolerance = 1e-9
+tolerance_status = "provisional-pending-cross-platform-measurement"
+oracle = "lab/oracle/expected.json"
+trust_boundary = "committed-pack-local-python"
+
+[[fixture]]
+id = "public"
+input = "lab/fixtures/public.json"
+
+[[fixture]]
+id = "challenge"
+input = "lab/fixtures/challenge.json"
+
+[[comparison]]
+fixture = "public"
+metric = "unmasked_output_0_0"
+target = 1.3395230986533138
+
+[[comparison]]
+fixture = "public"
+metric = "unmasked_output_0_1"
+target = 1.3209538026933725
+
+[[comparison]]
+fixture = "public"
+metric = "unmasked_output_1_0"
+target = 0.6604769013466862
+
+[[comparison]]
+fixture = "public"
+metric = "unmasked_output_1_1"
+target = 2.6790461973066275
+
+[[comparison]]
+fixture = "public"
+metric = "causal_output_0_0"
+target = 2.0
+
+[[comparison]]
+fixture = "public"
+metric = "causal_output_0_1"
+target = 0.0
+
+[[comparison]]
+fixture = "public"
+metric = "causal_output_1_0"
+target = 0.6604769013466862
+
+[[comparison]]
+fixture = "public"
+metric = "causal_output_1_1"
+target = 2.6790461973066275
+
+[[comparison]]
+fixture = "public"
+metric = "causal_future_weight_0_1"
+target = 0.0
+
+[[comparison]]
+fixture = "challenge"
+metric = "unmasked_output_0_0"
+target = 1.6044483707191437
+
+[[comparison]]
+fixture = "challenge"
+metric = "unmasked_output_0_1"
+target = 0.7966637219606423
+
+[[comparison]]
+fixture = "challenge"
+metric = "unmasked_output_1_0"
+target = 0.4422163710541239
+
+[[comparison]]
+fixture = "challenge"
+metric = "unmasked_output_1_1"
+target = 1.5553109517692845
+
+[[comparison]]
+fixture = "challenge"
+metric = "unmasked_output_2_0"
+target = 0.7040831448713941
+
+[[comparison]]
+fixture = "challenge"
+metric = "unmasked_output_2_1"
+target = 1.291979935474102
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_output_0_0"
+target = 1.0
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_output_0_1"
+target = 0.0
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_output_1_0"
+target = 0.19557031749304313
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_output_1_1"
+target = 1.6088593650139138
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_output_2_0"
+target = 0.7040831448713941
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_output_2_1"
+target = 1.291979935474102
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_future_weight_0_1"
+target = 0.0
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_future_weight_0_2"
+target = 0.0
+
+[[comparison]]
+fixture = "challenge"
+metric = "causal_future_weight_1_2"
+target = 0.0
