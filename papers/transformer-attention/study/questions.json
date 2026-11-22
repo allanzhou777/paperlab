@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "paper_id": "vaswani-2017-transformer",
+  "questions": [
+    {
+      "id": "motivation-01",
+      "phase": "orientation",
+      "objective": "Separate the computational bottleneck from the task itself.",
+      "prompt": "What limitation of recurrent sequence models most directly motivates removing recurrence in the Transformer?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "Recurrent models compute hidden states in sequence, so positions within one example cannot be processed fully in parallel. This becomes costly for long sequences and limits batching under memory constraints.",
+      "why_it_matters": "The paper's central architectural move addresses sequential computation, not merely model accuracy.",
+      "required_ideas": ["sequential hidden-state dependency", "limited within-example parallelism"],
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "1", "locator": "Introduction, paragraphs 2-4"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "architecture-02",
+      "phase": "orientation",
+      "objective": "Identify the paper's defining architectural claim.",
+      "prompt": "Which statement best describes the original Transformer's defining architectural change?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "It replaces softmax with recurrence.", "B": "It uses attention without sequence-aligned recurrence or convolution.", "C": "It removes the encoder-decoder structure.", "D": "It uses only convolution with larger kernels."},
+      "reviewed_answer": "B. The model retains an encoder-decoder structure but bases its representation layers on attention and point-wise feed-forward networks rather than sequence-aligned recurrence or convolution.",
+      "why_it_matters": "This distinguishes the complete architecture from the smaller attention equation used in the local lab.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "Abstract and 2", "locator": "Abstract; final paragraph of Background"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "mechanism-03",
+      "phase": "mechanism",
+      "objective": "Explain the roles of queries, keys, and values.",
+      "prompt": "In one attention row, what roles do the query, keys, and values play?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "The query is compared with each key to produce compatibility scores. Softmax converts those scores into weights, and those weights form a weighted sum of the corresponding value vectors.",
+      "why_it_matters": "Confusing keys with values makes Equation 1 and its implementation opaque.",
+      "required_ideas": ["query-key compatibility", "weighted sum of values"],
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2", "locator": "Opening paragraph"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "equation-04",
+      "phase": "mechanism",
+      "objective": "Trace Equation 1 in the correct order.",
+      "prompt": "Which operation order implements Equation 1?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "softmax(V) K Q^T", "B": "Q (softmax(K^T V))", "C": "softmax(Q K^T / sqrt(d_k)) V", "D": "softmax(Q^T K) / V"},
+      "reviewed_answer": "C. Compute query-key dot products, scale them, normalize each query row, then combine values.",
+      "why_it_matters": "Every committed domain mutant changes one part of this order or its masking boundary.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1"},
+      "check": {"mode": "exact", "expected": "C"}
+    },
+    {
+      "id": "scaling-05",
+      "phase": "derivation",
+      "objective": "Calculate the scaling denominator.",
+      "prompt": "For one head with d_k = 64, what number divides each query-key dot product?",
+      "answer_type": "numeric",
+      "reviewed_answer": "8, because sqrt(64) = 8.",
+      "why_it_matters": "The denominator is determined by key dimension, not sequence length or model depth.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1; Section 3.2.2 gives d_k=64"},
+      "check": {"mode": "numeric_tolerance", "expected": 8.0, "tolerance": 0.0}
+    },
+    {
+      "id": "scaling-06",
+      "phase": "derivation",
+      "objective": "Connect variance growth to softmax behavior.",
+      "prompt": "Why do the authors divide dot products by sqrt(d_k)?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "If independent query and key components have variance 1, their dot product has variance d_k. Large-magnitude scores can push softmax into saturated, small-gradient regions, so scaling controls their magnitude.",
+      "why_it_matters": "The scaling term is an optimization-motivated correction, not decorative normalization.",
+      "required_ideas": ["dot-product variance grows with d_k", "softmax saturation or small gradients"],
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Paragraph after Equation 1 and footnote 1"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "oracle-07",
+      "phase": "derivation",
+      "objective": "Reproduce one public-oracle number.",
+      "prompt": "For public row scores [1/sqrt(2), 0], what is the softmax weight on the first key? Give six decimal places.",
+      "answer_type": "numeric",
+      "reviewed_answer": "Approximately 0.669762: exp(1/sqrt(2)) / (exp(1/sqrt(2)) + 1).",
+      "why_it_matters": "This independently connects Equation 1 to a literal checked by the runner.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1; PaperLab public derivation"},
+      "check": {"mode": "numeric_tolerance", "expected": 0.6697615493266569, "tolerance": 0.000001}
+    },
+    {
+      "id": "masking-08",
+      "phase": "mechanism",
+      "objective": "Place the causal mask at the correct boundary.",
+      "prompt": "When must illegal future-position scores be masked?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Before softmax, by making illegal logits negative infinity.", "B": "After multiplying by V.", "C": "After softmax, without renormalizing.", "D": "Only after the decoder predicts every token."},
+      "reviewed_answer": "A. Masking logits before softmax gives illegal positions zero probability while the allowed positions still sum to one.",
+      "why_it_matters": "Masking after softmax changes normalization; omitting the mask leaks future outputs.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.3", "locator": "Final bullet"},
+      "check": {"mode": "exact", "expected": "A"}
+    },
+    {
+      "id": "multihead-09",
+      "phase": "architecture",
+      "objective": "Explain why attention is split into heads.",
+      "prompt": "What capability do the authors attribute to multi-head attention that a single averaged head can inhibit?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "Different learned projections let heads attend jointly to information from different representation subspaces and positions; one head's averaging can blur these distinct relationships.",
+      "why_it_matters": "The local lab verifies one attention head, not the full multi-head module.",
+      "required_ideas": ["different representation subspaces", "different positions"],
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.2", "locator": "Paragraph after Figure 2"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "position-10",
+      "phase": "architecture",
+      "objective": "Identify information lost when recurrence and convolution are removed.",
+      "prompt": "Why must the Transformer add positional information to token embeddings?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "Attention alone does not encode token order. Because the architecture removes recurrence and convolution, positional encodings provide relative or absolute position information while matching the embedding dimension for addition.",
+      "why_it_matters": "An attention mechanism alone is not the whole sequence model.",
+      "required_ideas": ["attention alone lacks order", "position is added to embeddings"],
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.5", "locator": "Opening paragraph"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "complexity-11",
+      "phase": "evidence",
+      "objective": "Use Table 1 rather than repeat a slogan.",
+      "prompt": "Using Table 1 and ignoring constants, when n=128 and d=512, how many times larger is recurrent per-layer complexity O(n*d^2) than self-attention O(n^2*d)?",
+      "answer_type": "numeric",
+      "reviewed_answer": "4 times: (n*d^2)/(n^2*d) = d/n = 512/128 = 4.",
+      "why_it_matters": "The paper's efficiency argument depends on the relationship between sequence length and representation dimension.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1 and following paragraph"},
+      "check": {"mode": "numeric_tolerance", "expected": 4.0, "tolerance": 0.0}
+    },
+    {
+      "id": "evidence-12",
+      "phase": "limits",
+      "objective": "Distinguish a mechanism check from the paper's empirical evidence.",
+      "prompt": "Which result would require the original large training and evaluation regime rather than this micro-lab?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "A masked future weight is zero.", "B": "The 2x2 output matches Equation 1.", "C": "Omitting scaling changes the fixed output.", "D": "The model achieves the reported WMT BLEU scores."},
+      "reviewed_answer": "D. The BLEU claims depend on the datasets, full architecture, training schedule, checkpoint averaging, and decoding procedure described in Sections 5-6.",
+      "why_it_matters": "Executability of one block must not be mislabeled as reproduction of the headline result.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "5-6", "locator": "Training regime and Table 2"},
+      "check": {"mode": "exact", "expected": "D"}
+    },
+    {
+      "id": "prediction-13",
+      "phase": "prediction",
+      "objective": "Commit a falsifiable expectation before execution.",
+      "prompt": "If causal masking is removed on the public fixture, which checked behavior should fail first, and why?",
+      "answer_type": "prediction",
+      "reviewed_answer": "The first causal output row changes first: it can attend to future key 1, so causal_output_0_0 no longer equals 2.0 and the future weight causal_future_weight_0_1 becomes nonzero.",
+      "why_it_matters": "A prediction recorded before execution prevents post-hoc explanation from masquerading as understanding.",
+      "required_ideas": ["first causal row changes", "future attention becomes nonzero"],
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.1 and 3.2.3", "locator": "Decoder masking description"},
+      "check": {"mode": "ungraded"}
+    }
+  ]
+}

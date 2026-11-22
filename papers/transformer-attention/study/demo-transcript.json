@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "paper_slug": "transformer-attention",
+  "answers": {
+    "motivation-01": {"answer": "Recurrence makes each state wait for the preceding state, limiting parallel work within a sequence.", "confidence": 4, "self_assessment": "correct"},
+    "architecture-02": {"answer": "B", "confidence": 5},
+    "mechanism-03": {"answer": "The query scores keys, and normalized scores weight the corresponding values.", "confidence": 4, "self_assessment": "correct"},
+    "equation-04": {"answer": "C", "confidence": 5},
+    "scaling-05": {"answer": "8", "confidence": 5},
+    "scaling-06": {"answer": "Dot-product variance grows with d_k; large logits saturate softmax and shrink gradients.", "confidence": 4, "self_assessment": "correct"},
+    "oracle-07": {"answer": "0.669762", "confidence": 4},
+    "masking-08": {"answer": "A", "confidence": 5},
+    "multihead-09": {"answer": "Different projections let heads represent different subspaces and positional relationships.", "confidence": 4, "self_assessment": "correct"},
+    "position-10": {"answer": "Without recurrence or convolution, attention needs an added signal for token order.", "confidence": 4, "self_assessment": "correct"},
+    "complexity-11": {"answer": "4", "confidence": 4},
+    "evidence-12": {"answer": "D", "confidence": 5},
+    "prediction-13": {"answer": "The first causal row will attend to the future, so causal_output_0_0 and the future weight will fail.", "confidence": 4, "self_assessment": "correct"}
+  },
+  "approval": "approve",
+  "reflection": "The scaling and masking choices are separately falsifiable; neither is an implementation detail I can omit.",
+  "misconception": "I previously treated a working attention block as evidence for the full translation result."
+}

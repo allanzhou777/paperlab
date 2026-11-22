@@ -49,15 +49,15 @@ Exit: every infrastructure fault fails for its declared reason, especially stale
 
 Exit: valid code passes and every realistic attention mutant is rejected for the expected reason.
 
-## Gate 4 - Learning loop
+## Gate 4 - Learning loop (complete)
 
-1. Add 12-15 reviewed questions covering motivation, Equation 1, masking, architecture, evidence, and limitations.
-2. Implement persisted states from orientation through reflection.
-3. Require prediction before execution and explicit contract approval.
-4. Delay answer reveal until response or skip; retain original and revised answers.
-5. Auto-check only frozen objective answers; use structured self-review for prose.
-6. Add resume, export, misconception log, and review queue.
-7. Add a reviewed replay transcript that demonstrates the workflow without claiming a person learned.
+- [x] Add 13 reviewed questions covering motivation, Equation 1, masking, architecture, evidence, and limitations.
+- [x] Implement persisted states from orientation through reflection.
+- [x] Require prediction before execution and explicit contract approval.
+- [x] Delay answer reveal until response or skip; retain answers and review outcomes.
+- [x] Auto-check only frozen objective answers; use structured self-review for prose.
+- [x] Add resume, export, misconception log, and review queue.
+- [x] Add a reviewed replay transcript that demonstrates the workflow without claiming a person learned.
 
 Exit: an interrupted session resumes correctly and deterministic replay traverses every state.
 

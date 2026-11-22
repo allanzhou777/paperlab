@@ -41,6 +41,8 @@ def test_paper_contract_points_only_to_gate0_artifacts() -> None:
 
     for relative_path in paper["source"].values():
         assert (PACK / relative_path).is_file()
+    for relative_path in paper["study"].values():
+        assert (PACK / relative_path).is_file()
     for relative_path in paper["lab"].values():
         assert (PACK / relative_path).is_file()
 

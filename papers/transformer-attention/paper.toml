@@ -36,6 +36,11 @@ non_claims = [
 sources = "SOURCES.md"
 limitations = "LIMITATIONS.md"
 
+[study]
+guide = "study/guide.md"
+questions = "study/questions.json"
+demo_transcript = "study/demo-transcript.json"
+
 [lab]
 contract = "lab/repro.toml"
 oracle = "lab/oracle/expected.json"

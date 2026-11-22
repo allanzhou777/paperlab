@@ -1,14 +1,12 @@
 import argparse
 import json
 import sys
+from pathlib import Path
 
-from .collector import collect_metrics
-from .contract import find_project_root, load_contract
+from .contract import find_project_root
 from .errors import PaperLabError
-from .evaluator import evaluate
-from .provenance import collect_provenance
-from .receipt import write_receipts
-from .runner import run_experiment
+from .study import run_study, study_status
+from .workflow import execute_run
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -18,6 +16,14 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("paper")
     run_parser.add_argument("--fixture", choices=("public", "challenge"), default="public")
     run_parser.add_argument("--implementation", default="valid")
+    study_parser = subparsers.add_parser("study", help="run or resume a reviewed study session")
+    study_parser.add_argument("paper")
+    study_parser.add_argument("--resume")
+    study_parser.add_argument("--replay", type=Path)
+    study_parser.add_argument("--export", type=Path)
+    study_parser.add_argument("--review-due", action="store_true")
+    status_parser = subparsers.add_parser("status", help="show study and review state")
+    status_parser.add_argument("paper")
     return parser
 
 
@@ -25,17 +31,25 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         root = find_project_root()
-        contract = load_contract(root, args.paper, args.fixture, args.implementation)
-        provenance = collect_provenance(root)
-        run = run_experiment(root, contract)
-        metrics = collect_metrics(
-            run.output_path,
-            run.run_directory,
-            run.run_id,
-            {comparison.metric for comparison in contract.comparisons},
-        )
-        evaluation = evaluate(contract.comparisons, metrics)
-        receipt, _, _ = write_receipts(contract, run, evaluation, provenance)
+        if args.command == "run":
+            receipt = execute_run(root, args.paper, args.fixture, args.implementation)
+            print(json.dumps(receipt, sort_keys=True))
+            return 0 if receipt["verdict"] == "PASS" else 1
+        if args.command == "study":
+            if args.resume and args.review_due:
+                raise PaperLabError(
+                    "CONTRACT_INVALID", "--resume and --review-due cannot be combined"
+                )
+            return run_study(
+                root,
+                args.paper,
+                resume_id=args.resume,
+                replay_path=args.replay,
+                export_path=args.export,
+                review_due=args.review_due,
+            )
+        print(json.dumps(study_status(root, args.paper), indent=2, sort_keys=True))
+        return 0
     except PaperLabError as error:
         print(
             json.dumps(
@@ -63,8 +77,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    print(json.dumps(receipt, sort_keys=True))
-    return 0 if evaluation.verdict == "PASS" else 1
+    raise AssertionError("unreachable command")
 
 
 if __name__ == "__main__":
