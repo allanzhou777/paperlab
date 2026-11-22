@@ -44,7 +44,7 @@ def write_receipts(
         },
         "metrics": [asdict(decision) for decision in evaluation.decisions],
         "limitations": [
-            "Gate 1 does not yet enforce clean Git state or hardened freshness checks.",
+            "Execution uses trusted local Python and is not isolated by an OS sandbox.",
             "This verifies one tiny mechanism, not the paper's headline empirical results.",
         ],
         "receipt_json": str(json_path),
