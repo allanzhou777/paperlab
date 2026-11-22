@@ -61,13 +61,13 @@ Exit: valid code passes and every realistic attention mutant is rejected for the
 
 Exit: an interrupted session resumes correctly and deterministic replay traverses every state.
 
-## Gate 5 - Control and defense
+## Gate 5 - Control and defense (complete)
 
-1. Preserve the attention-contract and fresh-result human/agent decision records.
-2. Record the first real correction, rejection, redesign, or measured scope cut; do not manufacture one.
-3. Add `docs/CLAIMS.md`, final `LIMITATIONS.md`, reference receipts, setup instructions, and `scripts/demo-check`.
-4. Prove offline execution after setup from a clean pinned commit.
-5. Rehearse the defense: study replay, prediction, approval, valid PASS, expected mutant rejection, decision trace, trust boundary, and unsupported case.
+- [x] Preserve the attention-oracle and fresh-result decision records.
+- [x] Record the real asymmetric-oracle redesign rather than manufacturing a correction.
+- [x] Add `docs/CLAIMS.md`, final `LIMITATIONS.md`, reference receipts, setup instructions, and `scripts/demo-check`.
+- [x] Prove offline execution after setup from a clean pinned commit.
+- [x] Package the defense path: concise study replay, prediction, approval, valid PASS, expected mutant rejection, decision trace, trust boundary, and unsupported case.
 
 Exit: the offline suite passes and the demo exits zero only after one fresh valid PASS and one expected invalid rejection.
 

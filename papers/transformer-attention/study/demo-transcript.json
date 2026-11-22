@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "paper_slug": "transformer-attention",
+  "question_ids": ["motivation-01", "oracle-07", "prediction-13"],
   "answers": {
     "motivation-01": {"answer": "Recurrence makes each state wait for the preceding state, limiting parallel work within a sequence.", "confidence": 4, "self_assessment": "correct"},
     "architecture-02": {"answer": "B", "confidence": 5},

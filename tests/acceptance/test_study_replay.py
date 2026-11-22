@@ -5,21 +5,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CLI = Path(sys.executable).with_name("paperlab")
-REPLAY = ROOT / "papers" / "transformer-attention" / "study" / "demo-transcript.json"
 
 
 def test_reviewed_replay_completes_learning_and_evidence_loop() -> None:
     export = ROOT / ".paperlab" / "exports" / "transformer-attention-demo.md"
     result = subprocess.run(
-        [
-            str(CLI),
-            "study",
-            "transformer-attention",
-            "--replay",
-            str(REPLAY),
-            "--export",
-            str(export),
-        ],
+        [str(CLI), "demo", "transformer-attention"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -43,7 +34,11 @@ def test_reviewed_replay_completes_learning_and_evidence_loop() -> None:
     assert session["approval"]["value"] == "approve"
     assert session["run_verdict"] == "PASS"
     assert session["challenge_verdict"] == "FAIL"
-    assert len(session["responses"]) == 13
+    assert [response["question_id"] for response in session["responses"]] == [
+        "motivation-01",
+        "oracle-07",
+        "prediction-13",
+    ]
     assert all(response["revealed"] for response in session["responses"])
     assert Path(session["receipt_json"]).is_file()
     assert Path(session["challenge_receipt_json"]).is_file()

@@ -28,6 +28,18 @@ def run_study(
         session = store.load(resume_id)
     else:
         selected = content.questions
+        if replay and replay.get("question_ids"):
+            requested = replay["question_ids"]
+            if not isinstance(requested, list) or len(requested) != len(set(requested)):
+                raise PaperLabError("CONTENT_INVALID", "replay question_ids must be a unique list")
+            try:
+                selected = tuple(questions_by_id[question_id] for question_id in requested)
+            except (KeyError, TypeError) as error:
+                raise PaperLabError(
+                    "CONTENT_INVALID", "replay contains an unknown question ID"
+                ) from error
+            if sum(question.answer_type == "prediction" for question in selected) != 1:
+                raise PaperLabError("CONTENT_INVALID", "full replay must include one prediction")
         if review_due:
             due = queue.due_ids()
             selected = tuple(question for question in selected if question.id in due)
@@ -155,6 +167,17 @@ def study_status(project_root: Path, slug: str) -> dict:
         ],
         "review_queue": queue,
     }
+
+
+def run_demo(project_root: Path, slug: str) -> int:
+    content = load_study_content(project_root, slug)
+    export_path = project_root / ".paperlab" / "exports" / f"{slug}-demo.md"
+    return run_study(
+        project_root,
+        slug,
+        replay_path=content.demo_path,
+        export_path=export_path,
+    )
 
 
 def export_session(session: dict, questions: tuple[Question, ...], path: Path) -> None:

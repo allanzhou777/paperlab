@@ -30,6 +30,7 @@ class StudyContent:
     source_version: str
     guide_path: Path
     questions_path: Path
+    demo_path: Path
     questions: tuple[Question, ...]
 
 
@@ -43,6 +44,7 @@ def load_study_content(project_root: Path, slug: str) -> StudyContent:
         raise PaperLabError("CONTENT_INVALID", "paper pack has no study configuration")
     guide_path = _pack_file(pack, study.get("guide"))
     questions_path = _pack_file(pack, study.get("questions"))
+    demo_path = _pack_file(pack, study.get("demo_transcript"))
     try:
         payload = json.loads(questions_path.read_text())
     except (OSError, json.JSONDecodeError) as error:
@@ -62,6 +64,7 @@ def load_study_content(project_root: Path, slug: str) -> StudyContent:
         source_version=paper["source_version"],
         guide_path=guide_path,
         questions_path=questions_path,
+        demo_path=demo_path,
         questions=questions,
     )
 

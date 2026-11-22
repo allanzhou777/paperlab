@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$project_root"
+
+if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
+  echo "demo-check: repository must be clean" >&2
+  exit 2
+fi
+
+export UV_CACHE_DIR="${PAPERLAB_UV_CACHE_DIR:-$project_root/.paperlab/uv-cache}"
+
+echo "PaperLab defense commit: $(git rev-parse HEAD)"
+uv run --offline --no-sync pytest -q
+uv run --offline --no-sync paperlab demo transformer-attention
+
+echo "Claims: $project_root/docs/CLAIMS.md"
+echo "Decision: $project_root/docs/decisions/01-asymmetric-attention-oracle.md"
+echo "Limitations: $project_root/LIMITATIONS.md"

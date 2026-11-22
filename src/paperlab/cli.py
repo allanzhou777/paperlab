@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .contract import find_project_root
 from .errors import PaperLabError
-from .study import run_study, study_status
+from .study import run_demo, run_study, study_status
 from .workflow import execute_run
 
 
@@ -24,6 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
     study_parser.add_argument("--review-due", action="store_true")
     status_parser = subparsers.add_parser("status", help="show study and review state")
     status_parser.add_argument("paper")
+    demo_parser = subparsers.add_parser("demo", help="replay the reviewed defense workflow")
+    demo_parser.add_argument("paper")
     return parser
 
 
@@ -48,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
                 export_path=args.export,
                 review_due=args.review_due,
             )
+        if args.command == "demo":
+            return run_demo(root, args.paper)
         print(json.dumps(study_status(root, args.paper), indent=2, sort_keys=True))
         return 0
     except PaperLabError as error:
