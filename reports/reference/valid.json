@@ -1,0 +1,123 @@
+{
+  "claim_id": "scaled-dot-product-attention-v1",
+  "execution": {
+    "argv": [
+      "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/.venv/bin/python3",
+      "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/papers/transformer-attention/lab/experiment.py",
+      "--fixture",
+      "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/papers/transformer-attention/lab/fixtures/public.json",
+      "--output",
+      "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/.paperlab/runs/a9bc5515756e439e84d8e44a8224f6bc/metrics.json",
+      "--run-id",
+      "a9bc5515756e439e84d8e44a8224f6bc"
+    ],
+    "duration_seconds": 0.027475957991555333,
+    "ended_at": "2026-11-22T19:11:45.767352Z",
+    "pack_directory": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/papers/transformer-attention",
+    "return_code": 0,
+    "run_directory": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/.paperlab/runs/a9bc5515756e439e84d8e44a8224f6bc",
+    "started_at": "2026-11-22T19:11:45.739852Z"
+  },
+  "fixture_id": "public",
+  "hashes": {
+    "contract_sha256": "a597ecd12e494ab1730f1e9ac1a977739851829e33d7c61d97f60f43d7d87594",
+    "fixture_sha256": "3c120347af0d50445b83386511e2839385438cd0ad1ae4bc7439dd56d1e2a9d6",
+    "oracle_sha256": "4c31ebfed9ac212776e517d8e843c761327366ee36586c62a082f205997a5a8e",
+    "result_sha256": "d43166dbde85634c8d0d2cde74482b8f1677ee28ef0a1a3d135fa674a744d47e",
+    "script_sha256": "1c1b29952ee3c4c6e3282a785272a2f08f633e1050be05adef6827adc5759122",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "implementation_id": "valid",
+  "limitations": [
+    "Execution uses trusted local Python and is not isolated by an OS sandbox.",
+    "This verifies one tiny mechanism, not the paper's headline empirical results."
+  ],
+  "metrics": [
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "unmasked_output_0_0",
+      "observed": 1.3395230986533138,
+      "passed": true,
+      "target": 1.3395230986533138
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "unmasked_output_0_1",
+      "observed": 1.3209538026933725,
+      "passed": true,
+      "target": 1.3209538026933725
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "unmasked_output_1_0",
+      "observed": 0.6604769013466862,
+      "passed": true,
+      "target": 0.6604769013466862
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "unmasked_output_1_1",
+      "observed": 2.6790461973066275,
+      "passed": true,
+      "target": 2.6790461973066275
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "causal_output_0_0",
+      "observed": 2.0,
+      "passed": true,
+      "target": 2.0
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "causal_output_0_1",
+      "observed": 0.0,
+      "passed": true,
+      "target": 0.0
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "causal_output_1_0",
+      "observed": 0.6604769013466862,
+      "passed": true,
+      "target": 0.6604769013466862
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "causal_output_1_1",
+      "observed": 2.6790461973066275,
+      "passed": true,
+      "target": 2.6790461973066275
+    },
+    {
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-09,
+      "metric": "causal_future_weight_0_1",
+      "observed": 0.0,
+      "passed": true,
+      "target": 0.0
+    }
+  ],
+  "paper_id": "vaswani-2017-transformer",
+  "provenance": {
+    "clean": true,
+    "commit": "77ef0975de7c9e44e7e48dc8ccf9df5e1f5c885d",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python_version": "3.11.15"
+  },
+  "reason_codes": [],
+  "receipt_json": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/.paperlab/runs/a9bc5515756e439e84d8e44a8224f6bc/receipt.json",
+  "receipt_markdown": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/.paperlab/runs/a9bc5515756e439e84d8e44a8224f6bc/receipt.md",
+  "run_id": "a9bc5515756e439e84d8e44a8224f6bc",
+  "schema_version": 1,
+  "verdict": "PASS"
+}
