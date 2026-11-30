@@ -2,12 +2,19 @@
 
 PaperLab is a local learning-and-evidence tool for studying foundational AI papers deeply: active-recall questions, derivations, code traces, prediction before execution, bounded mechanism demonstrations, independent checks, limitations, and spaced revisits.
 
-**Status:** Gates 0-5 are complete. The first Transformer paper pack connects reviewed active recall to prediction, explicit approval, fresh valid execution, mutation challenge, reflection, export, and scheduled review. It includes a clean-tree offline defense command and pinned reference evidence.
+**Status:** Gates 0-5 are complete. Four paper packs connect reviewed active recall to prediction, explicit approval, fresh valid execution, mutation challenge, reflection, export, and scheduled review. A deliberately plain localhost interface exposes the same deterministic engine used by the CLI.
 
 The authoritative design, schemas, repository layout, milestones, trust boundary, and exact next task are in [PLAN.md](PLAN.md).
 The implementation sequence and current gate status are in [BUILD_STEPS.md](BUILD_STEPS.md).
 
-The first complete paper pack will be *Attention Is All You Need*, limited to independently checking scaled dot-product attention and causal masking. It will not claim to reproduce the paper's translation results or prove learner mastery.
+The project verifies bounded mechanisms rather than headline training results:
+
+| Pack | Checked mechanism | Deliberate challenge |
+|---|---|---|
+| *Attention Is All You Need* | scaled dot-product attention and causal masking | missing causal mask |
+| *Neural Machine Translation by Jointly Learning to Align and Translate* | additive alignment and context construction | uniform alignment |
+| *Deep Residual Learning for Image Recognition* | identity-shortcut residual block | missing shortcut |
+| *Neural Turing Machines* | content/location addressing and memory read | no sharpening |
 
 Gate 0 freezes the catalog snapshot, first-paper claim, asymmetric public and challenge oracles, experiment contract, and black-box acceptance test. Gate 1 implements the smallest installed CLI and standard-library experiment that satisfy that contract. Gate 2 adds clean-state provenance, strict bounded JSON, run-ID binding, containment, hashes, and stable failure reasons. Gate 3 runs five committed mutants through that same public path and records why each fails. Gate 4 adds reviewed questions, delayed feedback, prediction, approval, persistence, reflection, export, and review scheduling. Gate 5 packages the claims, decision trace, limitations, reference receipts, and offline defense workflow.
 
@@ -25,7 +32,17 @@ Then, from a clean Git checkout, run the complete offline test and demonstration
 ./scripts/demo-check
 ```
 
-The command prints the pinned commit, runs the full suite without dependency resolution or network access, and completes a three-question demo with one fresh valid PASS and one expected missing-mask rejection. The full 13-question workflow remains available through `paperlab study`.
+The command prints the pinned commit, runs the full suite without dependency resolution or network access, and completes a three-question Transformer demo with one fresh valid PASS and one expected missing-mask rejection. The suite also executes the public and challenge fixtures for all four packs.
+
+## Plain localhost interface
+
+From a clean checkout, start the standard-library web server:
+
+```bash
+uv run paperlab serve
+```
+
+Open <http://127.0.0.1:8000>. The page lists the four committed packs and runs the same reviewed demo workflow as the CLI. It binds to localhost by default, has no JavaScript framework, makes no network requests, and stores generated sessions and receipts only under ignored `.paperlab/` state.
 
 Current command:
 
@@ -46,5 +63,11 @@ Replay the concise reviewed demonstration without representing it as evidence of
 ```bash
 uv run paperlab demo transformer-attention
 ```
+
+Replace `transformer-attention` with `bahdanau-attention`, `resnet-residual`, or `neural-turing-machine` to run another pack.
+
+## Reuse and contribution boundary
+
+PaperLab has no runtime dependencies: the CLI, HTTP interface, study state machine, contract loader, bounded runner, strict collector, evaluator, receipts, four experiments, fixtures, mutations, and tests are project code. Python 3.11+ standard-library modules are reused at runtime. `uv`, Hatchling, pytest 8, and Ruff 0.9 are pinned development/build tools in `pyproject.toml` and `uv.lock`. Scientific equations and claims are credited in each pack's `SOURCES.md`; PaperLab does not redistribute paper PDFs or original training code. Agent assistance supported planning and implementation, while the committed oracles, tests, decisions, and accepted scope define the human-reviewed evidence boundary.
 
 For presentation claims and boundaries, see [docs/DEFENSE.md](docs/DEFENSE.md), [docs/CLAIMS.md](docs/CLAIMS.md), and [LIMITATIONS.md](LIMITATIONS.md).

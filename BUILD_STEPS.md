@@ -73,11 +73,12 @@ Exit: the offline suite passes and the demo exits zero only after one fresh vali
 
 ## Post-course expansion
 
-Only after Gate 5 and real use of the first pack:
+Expansion completed after Gate 5:
 
-1. Add a second pack chosen to pressure-test the abstraction, not inflate paper count.
-2. Add pack-authoring lint, prerequisite navigation, and prediction-versus-receipt views.
-3. Consider optional non-authoritative LLM follow-ups.
-4. Continue versioned catalog snapshots rather than rewriting old provenance.
+1. [x] Pressure-test the abstraction with additive-attention, residual-block, and differentiable-memory packs.
+2. [x] Add a minimal localhost interface over the same reviewed demo path.
+3. [ ] Add pack-authoring lint, prerequisite navigation, and prediction-versus-receipt views.
+4. [ ] Consider optional non-authoritative LLM follow-ups only after real learner use.
+5. [ ] Continue versioned catalog snapshots rather than rewriting old provenance.
 
 Still excluded: arbitrary repository execution, shell commands, automatic scientific thresholds, free-form mastery grading, mandatory hosted models, PDF scraping, GPU orchestration, and a web UI.

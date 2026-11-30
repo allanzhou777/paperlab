@@ -16,7 +16,7 @@ Pin and submit the commit printed by `demo-check`. Keep these files open: `docs/
 2. **Known-state workflow (2 minutes).** Run `./scripts/demo-check`. Point out the motivation question, numerical oracle answer, locked missing-mask prediction, explicit approval, valid PASS, expected challenge FAIL, and both fresh receipt paths.
 3. **Independent challenge (45 seconds).** Open the missing-mask receipt. Trace `causal_output_0_0` or `causal_future_weight_0_1` to the hand oracle and explain why the expected value was not computed by production code.
 4. **Human/agent decision (45 seconds).** Open `docs/decisions/01-asymmetric-attention-oracle.md`. Explain why the symmetric fixture was rejected and how the asymmetric replacement catches the wrong-axis mutant.
-5. **Boundary and limitation (30 seconds).** Show the trusted pack-local execution boundary and state that Linux tolerance measurement and a second paper pack remain unsupported.
+5. **Boundary and limitation (30 seconds).** Show the trusted pack-local execution boundary and state that Linux tolerance measurement and non-mechanism paper types remain unsupported.
 
 ## Standard course prompts
 

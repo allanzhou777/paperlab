@@ -2,7 +2,7 @@
 
 ## Scientific scope
 
-- PaperLab verifies scaled dot-product attention and causal masking on two small fixed inputs. It does not reproduce WMT BLEU scores, full Transformer training, generalization, throughput, or historical importance.
+- PaperLab verifies four isolated mechanisms on two small fixed inputs per pack. It does not reproduce full training, benchmark results, generalization, throughput, or historical importance for any paper.
 - Finite fixtures and selected mutations can expose defects but cannot prove correctness for all matrices or implementations.
 - The `1e-9` tolerance has zero observed error across local macOS CPython 3.11-3.14 runs. Linux measurement remains pending, so the contract labels the tolerance provisional.
 
@@ -11,7 +11,7 @@
 - The reviewed workflow applies retrieval, prediction, worked calculation, feedback, reflection, and revisit scheduling. The project has not measured whether this workflow improves learning.
 - Numeric and multiple-choice responses can be checked against frozen answers. Free-form explanations and teach-back remain structured self-assessments; PaperLab does not certify mastery.
 - The 1/3/7-day review intervals are transparent defaults, not a validated adaptive-learning algorithm.
-- Only one paper pack is complete. The abstraction has not yet been pressure-tested by a second paper type.
+- Four architectural/mechanism packs are complete, but the abstraction has not been tested on a theoretical, systems, dataset, or scale-law paper.
 
 ## Trust and reproducibility
 
@@ -25,5 +25,5 @@
 
 ## Deferred product features
 
-- No PDF ingestion, arbitrary repository cloning, hosted-model requirement, web UI, GPU scheduling, automatic threshold selection, or free-form LLM grading.
+- No PDF ingestion, arbitrary repository cloning, remote hosting, authentication, GPU scheduling, automatic threshold selection, or free-form LLM grading. The web interface is localhost-only and intentionally single-user.
 - Optional LLM follow-ups and pack-authoring assistance may be considered only after the deterministic reviewed workflow proves useful in actual study.

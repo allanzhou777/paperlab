@@ -55,6 +55,7 @@ resource_type = "paper"
 id = "resnet"
 title = "Deep Residual Learning for Image Recognition"
 resource_type = "paper"
+local_pack = "resnet-residual"
 
 [[resource]]
 id = "dilated-convolutions-context-aggregation"
@@ -70,11 +71,13 @@ resource_type = "paper"
 id = "attention-is-all-you-need"
 title = "Attention Is All You Need"
 resource_type = "paper"
+local_pack = "transformer-attention"
 
 [[resource]]
 id = "neural-machine-translation-align-translate"
 title = "Neural Machine Translation by Jointly Learning to Align and Translate"
 resource_type = "paper"
+local_pack = "bahdanau-attention"
 
 [[resource]]
 id = "identity-mappings-resnets"
@@ -105,6 +108,7 @@ resource_type = "paper"
 id = "neural-turing-machines"
 title = "Neural Turing Machines"
 resource_type = "paper"
+local_pack = "neural-turing-machine"
 
 [[resource]]
 id = "deep-speech-2"

@@ -10,6 +10,7 @@ The graded commit is the commit printed by `./scripts/demo-check`. Paths and com
 | A PASS is tied to a fresh successful run rather than stale or malformed output. | Collector, runner, and provenance fault tests cover dirty state, stale IDs, timeout, failed-process precedence, strict JSON, traversal, and symlink escape. | `uv run --offline --no-sync pytest -q tests/unit/test_collector.py tests/unit/test_runner_failures.py tests/unit/test_provenance.py` |
 | The defense workflow survives without network access after setup. | `scripts/demo-check` invokes both the full suite and public demo with `uv --offline --no-sync`. | `./scripts/demo-check` |
 | The project does not claim to reproduce Transformer translation results or measure mastery. | `papers/transformer-attention/LIMITATIONS.md`, top-level `LIMITATIONS.md`, receipts, study guide, and reviewed question `evidence-12`. | Open the limitations during the defense. |
+| The pack contract generalizes beyond scaled dot-product attention. | Three additional packs cover additive attention, residual addition, and differentiable memory addressing; `test_additional_papers.py` executes valid and mutated implementations through the same public CLI. | `uv run --offline --no-sync pytest -q tests/acceptance/test_additional_papers.py` |
 
 ## Current reference evidence
 
