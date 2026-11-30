@@ -1,0 +1,82 @@
+schema_version = 1
+paper_id = "bahdanau-2014-alignment"
+claim_id = "additive-attention-v1"
+executor = "python-script"
+script = "lab/experiment.py"
+timeout_seconds = 5
+result_path = "metrics.json"
+seed = 0
+absolute_tolerance = 1e-9
+tolerance_status = "provisional-pending-cross-platform-measurement"
+oracle = "lab/oracle/expected.json"
+trust_boundary = "committed-pack-local-python"
+
+[[mutant]]
+id = "uniform-alignment"
+script = "lab/mutants/uniform_alignment.py"
+
+[[fixture]]
+id = "public"
+input = "lab/fixtures/public.json"
+
+[[fixture]]
+id = "challenge"
+input = "lab/fixtures/challenge.json"
+
+[[comparison]]
+fixture = "public"
+metric = "energy_0"
+target = 1.2237113132157746
+[[comparison]]
+fixture = "public"
+metric = "energy_1"
+target = 0.0
+[[comparison]]
+fixture = "public"
+metric = "alignment_0"
+target = 0.7727160120664398
+[[comparison]]
+fixture = "public"
+metric = "alignment_1"
+target = 0.22728398793356033
+[[comparison]]
+fixture = "public"
+metric = "context_0"
+target = 0.7727160120664398
+[[comparison]]
+fixture = "public"
+metric = "context_1"
+target = 0.45456797586712067
+
+[[comparison]]
+fixture = "challenge"
+metric = "energy_0"
+target = 0.6885208083060789
+[[comparison]]
+fixture = "challenge"
+metric = "energy_1"
+target = 0.9988067550053404
+[[comparison]]
+fixture = "challenge"
+metric = "energy_2"
+target = -0.886323988330529
+[[comparison]]
+fixture = "challenge"
+metric = "alignment_0"
+target = 0.38897569439852864
+[[comparison]]
+fixture = "challenge"
+metric = "alignment_1"
+target = 0.5304909009662128
+[[comparison]]
+fixture = "challenge"
+metric = "alignment_2"
+target = 0.08053340463525861
+[[comparison]]
+fixture = "challenge"
+metric = "context_0"
+target = 1.449957496330954
+[[comparison]]
+fixture = "challenge"
+metric = "context_1"
+target = -0.30844228976327004

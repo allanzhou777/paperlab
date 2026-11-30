@@ -1,0 +1,40 @@
+schema_version = 1
+id = "bahdanau-2014-alignment"
+slug = "bahdanau-attention"
+title = "Neural Machine Translation by Jointly Learning to Align and Translate"
+authors = ["Dzmitry Bahdanau", "Kyunghyun Cho", "Yoshua Bengio"]
+year = 2014
+venue = "ICLR 2015"
+canonical_url = "https://arxiv.org/abs/1409.0473v7"
+source_version = "arXiv:1409.0473v7"
+catalog_ids = ["aman-top-30-2026-11-20"]
+catalog_resource_id = "neural-machine-translation-alignment"
+topics = ["attention", "machine-translation", "sequence-modeling"]
+prerequisite_concepts = ["encoder-decoder-models", "softmax", "recurrent-networks"]
+demonstration_class = "mechanism_oracle"
+compute_class = "cpu-tiny"
+demo_challenge = "uniform-alignment"
+
+supported_claim = "A standard-library implementation agrees with independently derived additive-attention energies, alignment weights, and context vectors on two fixed inputs."
+
+non_claims = [
+  "This does not reproduce the paper's English-to-French translation results.",
+  "This does not train an encoder, decoder, or alignment model.",
+  "Finite fixtures do not establish alignment quality on natural language.",
+  "Completing the questions does not prove learner mastery.",
+]
+
+[source]
+sources = "SOURCES.md"
+limitations = "LIMITATIONS.md"
+
+[study]
+guide = "study/guide.md"
+questions = "study/questions.json"
+demo_transcript = "study/demo-transcript.json"
+
+[lab]
+contract = "lab/repro.toml"
+oracle = "lab/oracle/expected.json"
+derivation = "lab/oracle/derivation.md"
+tolerance_evidence = "lab/oracle/tolerance.md"

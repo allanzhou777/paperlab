@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "paper_id": "bahdanau-2014-alignment",
+  "questions": [
+    {
+      "id": "motivation-01", "phase": "orientation",
+      "objective": "Identify the fixed-vector bottleneck.",
+      "prompt": "What limitation of the basic encoder-decoder motivates a separate context vector for each output word?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "A single fixed-length vector must compress the entire source sentence, which can lose information, especially for long sentences.",
+      "why_it_matters": "The alignment mechanism changes the information path rather than merely adding a visualization.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "1", "locator": "Introduction, fixed-length-vector conjecture"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "architecture-02", "phase": "orientation",
+      "objective": "Locate the alignment mechanism in the encoder-decoder.",
+      "prompt": "Which state is compared with encoder annotations when computing context c_i?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "The previous decoder state s_(i-1)", "B": "Only the final encoder state", "C": "The next target embedding", "D": "The BLEU score"},
+      "reviewed_answer": "A. The alignment model scores the previous decoder state against each source annotation.",
+      "why_it_matters": "This makes the context conditional on what the decoder has generated so far.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "2.2", "locator": "Equations 5-6"},
+      "check": {"mode": "exact", "expected": "A"}
+    },
+    {
+      "id": "annotation-03", "phase": "mechanism",
+      "objective": "Explain bidirectional annotations.",
+      "prompt": "Why does each annotation h_j summarize both preceding and following source words?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "It concatenates forward and backward encoder states, so the representation at position j includes context from both directions.",
+      "why_it_matters": "Alignment selects contextual annotations, not isolated word embeddings.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "2.2.1", "locator": "Bidirectional RNN annotations"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "energy-04", "phase": "mechanism",
+      "objective": "Trace additive compatibility scoring.",
+      "prompt": "Which expression matches the paper's alignment energy?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "v_a^T tanh(W_a s_(i-1) + U_a h_j)", "B": "h_j / s_i", "C": "softmax(h_j) V", "D": "W_a + U_a only"},
+      "reviewed_answer": "A. A feed-forward alignment model combines projected decoder state and annotation before a learned vector produces one energy.",
+      "why_it_matters": "This is additive attention, distinct from the later scaled dot-product equation.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "Appendix A.1.2", "locator": "Alignment model equation"},
+      "check": {"mode": "exact", "expected": "A"}
+    },
+    {
+      "id": "normalization-05", "phase": "derivation",
+      "objective": "Interpret soft alignment weights.",
+      "prompt": "What must the alignment weights alpha_ij sum to across source positions j for one decoder step?",
+      "answer_type": "numeric",
+      "reviewed_answer": "1, because they are a softmax distribution over source annotations.",
+      "why_it_matters": "The context vector is an expectation under the alignment distribution.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "2.2", "locator": "Equation 5"},
+      "check": {"mode": "numeric_tolerance", "expected": 1.0, "tolerance": 0.0}
+    },
+    {
+      "id": "context-06", "phase": "mechanism",
+      "objective": "Connect alignment to context.",
+      "prompt": "How is context vector c_i formed after computing alpha_ij?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "It is the weighted sum of encoder annotations: c_i = sum_j alpha_ij h_j.",
+      "why_it_matters": "Changing alignment weights directly changes the information supplied to the decoder.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "2.2", "locator": "Context-vector definition"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "oracle-07", "phase": "derivation",
+      "objective": "Reproduce one public-oracle number.",
+      "prompt": "For public energies [1.2237113132, 0], what is the first softmax weight to six decimals?",
+      "answer_type": "numeric",
+      "reviewed_answer": "0.772716, obtained by exponentiating and normalizing the two energies.",
+      "why_it_matters": "This links the paper equation to a literal checked independently of production code.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "2.2", "locator": "Equation 5; PaperLab derivation"},
+      "check": {"mode": "numeric_tolerance", "expected": 0.7727160120664398, "tolerance": 0.000001}
+    },
+    {
+      "id": "differentiability-08", "phase": "mechanism",
+      "objective": "Explain why soft attention trains jointly.",
+      "prompt": "Why can the alignment model be trained with the rest of the network by backpropagation?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "The softmax-weighted context is a differentiable function of the energies and parameters, rather than a sampled hard alignment.",
+      "why_it_matters": "Joint differentiability is a central engineering advantage of the proposed mechanism.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "2.2", "locator": "Soft alignment discussion"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "evidence-09", "phase": "evidence",
+      "objective": "Separate mechanism from empirical evidence.",
+      "prompt": "Which observation belongs to the full paper evaluation rather than this micro-lab?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Alignment weights sum to one", "B": "The context is a weighted sum", "C": "RNNsearch improves long-sentence translation behavior", "D": "Uniform weights alter the fixed context"},
+      "reviewed_answer": "C. Translation behavior requires the trained models and evaluation data in the paper.",
+      "why_it_matters": "A mechanism oracle must not be relabeled as an empirical reproduction.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "4-5", "locator": "Quantitative and qualitative analysis"},
+      "check": {"mode": "exact", "expected": "C"}
+    },
+    {
+      "id": "complexity-10", "phase": "limits",
+      "objective": "Name a cost introduced by alignment.",
+      "prompt": "How many alignment energies are evaluated for source length T_x and target length T_y?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "T_x times T_y: every target step scores each source annotation.",
+      "why_it_matters": "Removing the fixed bottleneck introduces an explicit pairwise scoring cost.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "Appendix A.1.2", "locator": "Alignment-model computation note"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "limits-11", "phase": "limits",
+      "objective": "State the local evidence boundary.",
+      "prompt": "Does matching two hand-derived context vectors establish good word alignment on French translation?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Yes", "B": "No"},
+      "reviewed_answer": "B. It verifies fixed arithmetic only; alignment quality requires trained parameters and language data.",
+      "why_it_matters": "Finite numerical agreement is narrower than scientific replication.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "5", "locator": "Alignment analysis"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "prediction-12", "phase": "prediction",
+      "objective": "Predict the uniform-alignment mutation.",
+      "prompt": "If the public fixture replaces learned alignment with uniform weights, which context component changes and why?",
+      "answer_type": "prediction",
+      "reviewed_answer": "Both context components change: uniform weights produce [0.5, 1.0] instead of approximately [0.772716, 0.454568].",
+      "why_it_matters": "The locked prediction makes the mutation check interpretable before execution.",
+      "source": {"url": "https://arxiv.org/html/1409.0473v7", "section": "2.2", "locator": "Equations 5-6; PaperLab public fixture"},
+      "check": {"mode": "ungraded"}
+    }
+  ]
+}

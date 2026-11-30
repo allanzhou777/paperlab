@@ -1,0 +1,8 @@
+{
+  "id": "challenge",
+  "decoder_state": [-0.25, 0.75],
+  "annotations": [[1.0, -1.0], [2.0, 0.0], [0.0, 1.0]],
+  "state_weights": [[0.5, -0.5], [1.0, 0.25]],
+  "annotation_weights": [[0.75, 0.0], [0.0, 0.5]],
+  "energy_weights": [1.25, -0.75]
+}

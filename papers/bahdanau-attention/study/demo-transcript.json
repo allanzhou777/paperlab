@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "paper_slug": "bahdanau-attention",
+  "question_ids": ["motivation-01", "oracle-07", "prediction-12"],
+  "answers": {
+    "motivation-01": {"answer": "One fixed vector must compress every source position, which becomes a bottleneck on long sentences.", "confidence": 4, "self_assessment": "correct"},
+    "oracle-07": {"answer": "0.772716", "confidence": 4},
+    "prediction-12": {"answer": "Uniform weights change the context to [0.5, 1.0], so both components fail.", "confidence": 4, "self_assessment": "correct"}
+  },
+  "approval": "approve",
+  "reflection": "Additive attention makes the decoder context conditional on the current decoding state.",
+  "misconception": "I previously treated attention weights as an after-the-fact visualization rather than part of the forward computation."
+}
