@@ -10,6 +10,7 @@
 
 - The reviewed workflow applies retrieval, prediction, worked calculation, feedback, reflection, and revisit scheduling. The project has not measured whether this workflow improves learning.
 - Numeric and multiple-choice responses can be checked against frozen answers. Free-form explanations and teach-back remain structured self-assessments; PaperLab does not certify mastery.
+- Socratic retry probes are question-type templates, not semantically generated follow-ups. The 0–5 display records evidence under explicit rules; it is not an inferred learner model.
 - The 1/3/7-day review intervals are transparent defaults, not a validated adaptive-learning algorithm.
 - Four architectural/mechanism packs are complete, but the abstraction has not been tested on a theoretical, systems, dataset, or scale-law paper.
 

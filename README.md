@@ -2,7 +2,7 @@
 
 PaperLab is a local study notebook for learning foundational AI papers through reviewed questions, predictions, and small executable reproductions. The evidence runner supports that learning loop by checking each reproduction against independent expected values and known-bad variants.
 
-**Status:** Gates 0-5 are complete. Four paper packs connect reviewed active recall to prediction, explicit approval, fresh valid execution, mutation challenge, reflection, export, and scheduled review. A deliberately plain localhost interface exposes the same deterministic engine used by the CLI.
+**Status:** Gates 0-5 are complete. Four paper packs connect reviewed active recall to prediction, explicit approval, fresh valid execution, mutation challenge, reflection, export, and scheduled review. A deliberately plain localhost interface adds a deterministic Socratic quiz over the same reviewed material.
 
 The authoritative design, schemas, repository layout, milestones, trust boundary, and exact next task are in [PLAN.md](PLAN.md).
 The implementation sequence and current gate status are in [BUILD_STEPS.md](BUILD_STEPS.md).
@@ -42,7 +42,17 @@ From a clean checkout, start the standard-library web server:
 uv run paperlab serve
 ```
 
-Open <http://127.0.0.1:8000>. The page lists the four committed packs and runs the same reviewed demo workflow as the CLI. It binds to localhost by default, has no JavaScript framework, makes no network requests, and stores generated sessions and receipts only under ignored `.paperlab/` state.
+Open <http://127.0.0.1:8000>. Each paper has two paths:
+
+- **Start Socratic quiz:** answer one question at a time, record confidence, retry a
+  narrower objective check without seeing the answer, compare prose to a reviewed answer,
+  and inspect a strict evidence map.
+- **Run reviewed replay:** execute the fixed known-state presentation path and bounded
+  mechanism check.
+
+The server binds to localhost by default, has no JavaScript framework, makes no network
+requests, and stores generated sessions and receipts only under ignored `.paperlab/`
+state. The tutor is deterministic project software, not an LLM call.
 
 Current command:
 
@@ -68,6 +78,16 @@ Replace `transformer-attention` with `bahdanau-attention`, `resnet-residual`, or
 
 ## Reuse and contribution boundary
 
-PaperLab has no runtime dependencies: the CLI, HTTP interface, study state machine, contract loader, bounded runner, strict collector, evaluator, receipts, four experiments, fixtures, mutations, and tests are project code. Python 3.11+ standard-library modules are reused at runtime. `uv`, Hatchling, pytest 8, and Ruff 0.9 are pinned development/build tools in `pyproject.toml` and `uv.lock`. Scientific equations and claims are credited in each pack's `SOURCES.md`; PaperLab does not redistribute paper PDFs or original training code. Agent assistance supported planning and implementation, while the committed oracles, tests, decisions, and accepted scope define the human-reviewed evidence boundary.
+PaperLab has no runtime dependencies: the CLI, HTTP interface, tutor and study state
+machines, contract loader, bounded runner, strict collector, evaluator, receipts, four
+experiments, fixtures, mutations, and tests are project code. Python 3.11+ standard-library
+modules are reused at runtime. `uv`, Hatchling, pytest 8, and Ruff 0.9 are pinned
+development/build tools in `pyproject.toml` and `uv.lock`. The tutor interaction pattern
+adapts a pinned MIT-licensed Jane Street source; the exact revision, license, reused ideas,
+and contribution boundary are recorded in [THIRD_PARTY.md](THIRD_PARTY.md). Scientific
+equations and claims are credited in each pack's `SOURCES.md`; PaperLab does not
+redistribute paper PDFs or original training code. Agent assistance supported planning
+and implementation, while the committed oracles, tests, decisions, and accepted scope
+define the human-reviewed evidence boundary.
 
 For presentation claims and boundaries, see [docs/DEFENSE.md](docs/DEFENSE.md), [docs/CLAIMS.md](docs/CLAIMS.md), and [LIMITATIONS.md](LIMITATIONS.md).

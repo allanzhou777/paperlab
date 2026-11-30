@@ -13,10 +13,10 @@ Pin and submit the commit printed by `demo-check`. Keep these files open: `docs/
 ## Five-minute sequence
 
 1. **Purpose and boundary (30 seconds).** PaperLab bridges broad paper summaries and executable understanding. It teaches one reviewed mechanism and produces evidence; it does not reproduce Transformer translation results or certify mastery.
-2. **Known-state workflow (2 minutes).** Run `./scripts/demo-check`. Point out the motivation question, numerical oracle answer, locked missing-mask prediction, explicit approval, valid PASS, expected challenge FAIL, and both fresh receipt paths.
-3. **Independent challenge (45 seconds).** Open the missing-mask receipt. Trace `causal_output_0_0` or `causal_future_weight_0_1` to the hand oracle and explain why the expected value was not computed by production code.
-4. **Human/agent decision (45 seconds).** Open `docs/decisions/01-asymmetric-attention-oracle.md`. Explain why the symmetric fixture was rejected and how the asymmetric replacement catches the wrong-axis mutant.
-5. **Boundary and limitation (30 seconds).** Show the trusted pack-local execution boundary and state that Linux tolerance measurement and non-mechanism paper types remain unsupported.
+2. **Real learner workflow (90 seconds).** Start the localhost server, open the Transformer Socratic quiz, answer the first diagnostic incorrectly, and show that PaperLab asks a narrower question without revealing the reviewed answer. Correct it, record confidence, and show the evidence map change.
+3. **Known-state evidence fallback (90 seconds).** Run the reviewed replay. Point out the locked missing-mask prediction, valid PASS, expected challenge FAIL, and fresh receipt paths. This is the reproducible path if the live quiz is interrupted.
+4. **Independent challenge (45 seconds).** Open the missing-mask receipt. Trace `causal_output_0_0` or `causal_future_weight_0_1` to the hand oracle and explain why the expected value was not computed by production code.
+5. **Design decision and boundary (45 seconds).** Open `docs/decisions/03-deterministic-socratic-tutor.md`. Explain why the tutor does not call an LLM or claim to grade prose, then name the template-probe and self-assessment limitations.
 
 ## Standard course prompts
 
@@ -24,6 +24,7 @@ Pin and submit the commit printed by `demo-check`. Keep these files open: `docs/
 - **Why is the challenge independent?** Expected matrices are committed from a written derivation; black-box tests never import the experiment or evaluator to calculate targets.
 - **Show one controlled change.** The symmetric-to-asymmetric oracle redesign connects a hypothesis, mathematical counterexample, replacement diff, and mutation evidence.
 - **Show one failure or fallback.** A nonzero process with good-looking output is rejected before collection; if the full study UI fails, the deterministic replay and receipts remain the fallback.
+- **What does the tutor add?** It turns reviewed Q&A into a persisted learner-driven workflow: diagnostic, delayed feedback, bounded retry, confidence, self-assessment, and evidence by subskill.
 - **Name one owned invariant.** A PASS can refer only to finite metrics bearing the current run ID from a successful committed pack-local process in a clean tree.
 
 ## Do not claim
