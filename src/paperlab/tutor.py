@@ -241,7 +241,11 @@ def _diagnostic_ids(questions: tuple[Question, ...]) -> list[str]:
         ]
         if candidates:
             objective = next(
-                (question for question in candidates if check_objective(question, "") is not None),
+                (
+                    question
+                    for question in candidates
+                    if question.check.get("mode") in {"exact", "numeric_tolerance"}
+                ),
                 None,
             )
             selected.append((objective or candidates[0]).id)
@@ -279,7 +283,8 @@ def _successful(response: dict) -> int:
 
 def _failed(response: dict) -> int:
     return int(
-        response.get("objective_passed") is False
+        len(response.get("attempts", [])) > 1
+        or response.get("objective_passed") is False
         or response.get("self_assessment") in {"incorrect", "partial"}
     )
 

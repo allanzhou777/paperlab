@@ -2,7 +2,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from paperlab.catalog import list_papers
-from paperlab.web import execute_demo, render_index, render_result
+from paperlab.tutor import load_tutor, start_tutor, submit_answer
+from paperlab.web import execute_demo, render_index, render_result, render_tutor
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -12,6 +13,8 @@ def test_index_lists_pack_and_demo_action() -> None:
 
     assert "Attention Is All You Need" in page
     assert 'action="/demo/transformer-attention"' in page
+    assert 'action="/tutor/transformer-attention/start"' in page
+    assert "Start Socratic quiz" in page
     assert "No network or model is used" in page
 
 
@@ -44,6 +47,31 @@ Run verdict: PASS
     assert "<strong>Replay answer:</strong> 1.5" in page
     assert "<strong>Run verdict:</strong> PASS" in page
     assert "<pre>" not in page
+
+
+def test_tutor_renders_one_question_without_revealing_answer() -> None:
+    paper = next(paper for paper in list_papers(ROOT) if paper.slug == "transformer-attention")
+    created = start_tutor(ROOT, paper.slug)
+    content, session = load_tutor(ROOT, paper.slug, created["session_id"])
+
+    page = render_tutor(paper, content, session)
+
+    assert "Which statement best describes" in page
+    assert f'action="/tutor/{paper.slug}/{created["session_id"]}/answer"' in page
+    assert "Reviewed answer" not in page
+    assert "Evidence map" in page
+
+
+def test_tutor_wrong_objective_answer_shows_probe_not_answer() -> None:
+    paper = next(paper for paper in list_papers(ROOT) if paper.slug == "transformer-attention")
+    created = start_tutor(ROOT, paper.slug)
+    content, session = submit_answer(ROOT, paper.slug, created["session_id"], "A", 4)
+
+    page = render_tutor(paper, content, session)
+
+    assert "Try a narrower step" in page
+    assert "what rules out your first choice" in page
+    assert "Reviewed answer" not in page
 
 
 def _fake_demo(project_root: Path, slug: str) -> int:

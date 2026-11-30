@@ -7,6 +7,7 @@ from paperlab.tutor import (
     skill_map,
     start_tutor,
     submit_answer,
+    submit_assessment,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,3 +67,37 @@ def test_tutor_stops_after_diagnostic_and_shows_strict_progress_map() -> None:
     _, session = continue_tutor(ROOT, SLUG, session_id)
     assert session["stage"] == "learning"
     assert session["view"] == "question"
+
+
+def test_tutor_can_complete_every_reviewed_question() -> None:
+    session = start_tutor(ROOT, SLUG)
+    session_id = session["session_id"]
+
+    for _ in range(50):
+        content, session = load_tutor(ROOT, SLUG, session_id)
+        if session["view"] == "complete":
+            break
+        if session["view"] == "diagnostic_map":
+            continue_tutor(ROOT, SLUG, session_id)
+            continue
+        if session["view"] == "assessment":
+            submit_assessment(ROOT, SLUG, session_id, "correct")
+            continue
+        if session["view"] == "feedback":
+            continue_tutor(ROOT, SLUG, session_id)
+            continue
+
+        question = current_question(content, session)
+        assert question is not None
+        mode = question.check["mode"]
+        answer = (
+            str(question.check["expected"])
+            if mode in {"exact", "numeric_tolerance"}
+            else "Reviewed explanation"
+        )
+        submit_answer(ROOT, SLUG, session_id, answer, 4)
+    else:
+        raise AssertionError("tutor did not complete within its bounded transition count")
+
+    assert session["stage"] == "complete"
+    assert len(session["responses"]) == len(content.questions)
