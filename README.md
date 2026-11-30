@@ -1,6 +1,6 @@
 # PaperLab
 
-PaperLab is a local learning-and-evidence tool for studying foundational AI papers deeply: active-recall questions, derivations, code traces, prediction before execution, bounded mechanism demonstrations, independent checks, limitations, and spaced revisits.
+PaperLab is a local study notebook for learning foundational AI papers through reviewed questions, predictions, and small executable reproductions. The evidence runner supports that learning loop by checking each reproduction against independent expected values and known-bad variants.
 
 **Status:** Gates 0-5 are complete. Four paper packs connect reviewed active recall to prediction, explicit approval, fresh valid execution, mutation challenge, reflection, export, and scheduled review. A deliberately plain localhost interface exposes the same deterministic engine used by the CLI.
 
