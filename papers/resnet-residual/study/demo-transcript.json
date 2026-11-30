@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "paper_slug": "resnet-residual",
+  "question_ids": ["motivation-01", "oracle-07", "prediction-12"],
+  "answers": {
+    "motivation-01": {"answer": "Deeper plain networks showed higher training error, an optimization degradation rather than just overfitting.", "confidence": 4, "self_assessment": "correct"},
+    "oracle-07": {"answer": "1.5", "confidence": 5},
+    "prediction-12": {"answer": "Without x, ReLU(F(x)) is [0.5, 1.0], so both outputs change.", "confidence": 5, "self_assessment": "correct"}
+  },
+  "approval": "approve",
+  "reflection": "A residual block is the residual branch plus an explicit shortcut, not merely a deep stack.",
+  "misconception": "I previously attributed the paper's result to depth alone rather than the optimization parameterization."
+}

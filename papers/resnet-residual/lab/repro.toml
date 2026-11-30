@@ -1,0 +1,72 @@
+schema_version = 1
+paper_id = "he-2015-resnet"
+claim_id = "identity-residual-block-v1"
+executor = "python-script"
+script = "lab/experiment.py"
+timeout_seconds = 5
+result_path = "metrics.json"
+seed = 0
+absolute_tolerance = 0.0
+tolerance_status = "exact-binary-fixture"
+oracle = "lab/oracle/expected.json"
+trust_boundary = "committed-pack-local-python"
+
+[[mutant]]
+id = "missing-shortcut"
+script = "lab/mutants/missing_shortcut.py"
+[[fixture]]
+id = "public"
+input = "lab/fixtures/public.json"
+[[fixture]]
+id = "challenge"
+input = "lab/fixtures/challenge.json"
+
+[[comparison]]
+fixture = "public"
+metric = "residual_0"
+target = 0.5
+[[comparison]]
+fixture = "public"
+metric = "residual_1"
+target = 1.0
+[[comparison]]
+fixture = "public"
+metric = "preactivation_0"
+target = 1.5
+[[comparison]]
+fixture = "public"
+metric = "preactivation_1"
+target = -1.0
+[[comparison]]
+fixture = "public"
+metric = "output_0"
+target = 1.5
+[[comparison]]
+fixture = "public"
+metric = "output_1"
+target = 0.0
+
+[[comparison]]
+fixture = "challenge"
+metric = "residual_0"
+target = 0.75
+[[comparison]]
+fixture = "challenge"
+metric = "residual_1"
+target = 0.5
+[[comparison]]
+fixture = "challenge"
+metric = "preactivation_0"
+target = -0.25
+[[comparison]]
+fixture = "challenge"
+metric = "preactivation_1"
+target = 2.5
+[[comparison]]
+fixture = "challenge"
+metric = "output_0"
+target = 0.0
+[[comparison]]
+fixture = "challenge"
+metric = "output_1"
+target = 2.5

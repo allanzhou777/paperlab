@@ -1,0 +1,38 @@
+schema_version = 1
+id = "he-2015-resnet"
+slug = "resnet-residual"
+title = "Deep Residual Learning for Image Recognition"
+authors = ["Kaiming He", "Xiangyu Zhang", "Shaoqing Ren", "Jian Sun"]
+year = 2015
+venue = "CVPR 2016"
+canonical_url = "https://arxiv.org/abs/1512.03385v1"
+source_version = "arXiv:1512.03385v1"
+catalog_ids = ["aman-top-30-2026-11-20"]
+catalog_resource_id = "deep-residual-learning"
+topics = ["computer-vision", "optimization", "residual-networks"]
+prerequisite_concepts = ["feed-forward-networks", "relu", "convolution"]
+demonstration_class = "mechanism_oracle"
+compute_class = "cpu-tiny"
+demo_challenge = "missing-shortcut"
+
+supported_claim = "A standard-library residual block agrees with independently derived F(x), shortcut addition, and post-addition ReLU values on two fixed inputs."
+
+non_claims = [
+  "This does not train a residual network or reproduce ImageNet accuracy.",
+  "This does not establish that residual networks are easier to optimize in general.",
+  "The lab omits convolution, batch normalization, and projection shortcuts.",
+  "Completing the questions does not prove learner mastery.",
+]
+
+[source]
+sources = "SOURCES.md"
+limitations = "LIMITATIONS.md"
+[study]
+guide = "study/guide.md"
+questions = "study/questions.json"
+demo_transcript = "study/demo-transcript.json"
+[lab]
+contract = "lab/repro.toml"
+oracle = "lab/oracle/expected.json"
+derivation = "lab/oracle/derivation.md"
+tolerance_evidence = "lab/oracle/tolerance.md"

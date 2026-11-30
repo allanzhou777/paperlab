@@ -1,0 +1,20 @@
+{
+  "fixtures": {
+    "public": {
+      "residual_0": 0.5,
+      "residual_1": 1.0,
+      "preactivation_0": 1.5,
+      "preactivation_1": -1.0,
+      "output_0": 1.5,
+      "output_1": 0.0
+    },
+    "challenge": {
+      "residual_0": 0.75,
+      "residual_1": 0.5,
+      "preactivation_0": -0.25,
+      "preactivation_1": 2.5,
+      "output_0": 0.0,
+      "output_1": 2.5
+    }
+  }
+}

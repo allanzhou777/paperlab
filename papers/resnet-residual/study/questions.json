@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "paper_id": "he-2015-resnet",
+  "questions": [
+    {
+      "id": "motivation-01", "phase": "orientation",
+      "objective": "Distinguish degradation from overfitting.",
+      "prompt": "What surprising problem appeared when the authors made suitably initialized plain networks deeper?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "The deeper plain networks could have higher training error, showing an optimization degradation problem rather than merely worse test generalization.",
+      "why_it_matters": "Residual learning targets optimization of deeper representations.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "1", "locator": "Degradation problem discussion"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "formulation-02", "phase": "mechanism",
+      "objective": "State the residual parameterization.",
+      "prompt": "If H(x) is the desired mapping, what mapping do the stacked layers explicitly approximate?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "F(x)=H(x)-x", "B": "F(x)=H(x)+x", "C": "F(x)=x/H(x)", "D": "F(x)=0 always"},
+      "reviewed_answer": "A. The block learns a residual F(x)=H(x)-x, so H(x)=F(x)+x.",
+      "why_it_matters": "The shortcut and residual branch have distinct roles.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.1", "locator": "Residual learning formulation"},
+      "check": {"mode": "exact", "expected": "A"}
+    },
+    {
+      "id": "identity-03", "phase": "mechanism",
+      "objective": "Explain the identity case.",
+      "prompt": "What must the residual branch produce when the optimal block mapping is exactly identity?",
+      "answer_type": "numeric",
+      "reviewed_answer": "Zero; then F(x)+x=x.",
+      "why_it_matters": "The parameterization gives identity a direct zero-residual representation.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.1", "locator": "Identity mapping motivation"},
+      "check": {"mode": "numeric_tolerance", "expected": 0.0, "tolerance": 0.0}
+    },
+    {
+      "id": "shortcut-04", "phase": "mechanism",
+      "objective": "Identify shortcut cost.",
+      "prompt": "For equal input and output dimensions, what parameters does the identity shortcut add?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "A full convolution", "B": "One learned scalar", "C": "None", "D": "A recurrent state"},
+      "reviewed_answer": "C. The identity shortcut is parameter-free and adds its input element-wise.",
+      "why_it_matters": "The paper's comparison does not require extra parameters for identity shortcuts.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.2", "locator": "Equation 1 and shortcut discussion"},
+      "check": {"mode": "exact", "expected": "C"}
+    },
+    {
+      "id": "projection-05", "phase": "architecture",
+      "objective": "Recognize the unequal-dimension case.",
+      "prompt": "When x and F(x) have different dimensions, what does Equation 2 introduce?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "A linear projection W_s on the shortcut aligns dimensions before addition.",
+      "why_it_matters": "The local identity-only lab intentionally excludes this case.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.2", "locator": "Equation 2"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "placement-06", "phase": "architecture",
+      "objective": "Place the nonlinearity in the original block.",
+      "prompt": "In the original basic block, when is the final ReLU applied?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Before the shortcut is added", "B": "After F(x) and x are added", "C": "Only during evaluation", "D": "There is no ReLU"},
+      "reviewed_answer": "B. Equation 1 is followed by a second nonlinearity after the element-wise addition.",
+      "why_it_matters": "Moving ReLU changes negative preactivation behavior.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.2", "locator": "Equation 1 implementation"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "oracle-07", "phase": "derivation",
+      "objective": "Reproduce a public residual output.",
+      "prompt": "For public F(x)=[0.5,1] and x=[1,-2], what is the first post-addition ReLU output?",
+      "answer_type": "numeric",
+      "reviewed_answer": "1.5: ReLU(0.5+1)=1.5.",
+      "why_it_matters": "This connects Equation 1 to a literal independent oracle.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.2", "locator": "Equation 1; PaperLab derivation"},
+      "check": {"mode": "numeric_tolerance", "expected": 1.5, "tolerance": 0.0}
+    },
+    {
+      "id": "depth-08", "phase": "evidence",
+      "objective": "Interpret the controlled comparison.",
+      "prompt": "Why compare 18-layer and 34-layer plain networks with corresponding residual versions?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "The matched architectures isolate the residual parameterization's effect on optimizing increased depth.",
+      "why_it_matters": "A fair comparison changes the shortcut formulation rather than unrelated capacity choices.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "4.1", "locator": "Plain versus residual ImageNet comparison"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "evidence-09", "phase": "evidence",
+      "objective": "Separate the micro-lab from empirical claims.",
+      "prompt": "Which result cannot be established by this two-number forward pass?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "F(x)+x is added element-wise", "B": "The missing shortcut changes output", "C": "A 152-layer ResNet achieves the reported ImageNet error", "D": "Negative preactivation becomes zero after ReLU"},
+      "reviewed_answer": "C. That result depends on the full network, dataset, training regime, and evaluation.",
+      "why_it_matters": "Mechanism execution is not benchmark reproduction.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "4.1", "locator": "ImageNet results"},
+      "check": {"mode": "exact", "expected": "C"}
+    },
+    {
+      "id": "gradient-10", "phase": "limits",
+      "objective": "Avoid overclaiming forward checks.",
+      "prompt": "What important training behavior is absent from the local forward-only lab?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "It does not compute gradients or measure whether the residual parameterization is easier to optimize.",
+      "why_it_matters": "The paper's main evidence is about trainability and accuracy, not merely addition arithmetic.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "1 and 4", "locator": "Optimization motivation and experiments"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "limits-11", "phase": "limits",
+      "objective": "State the unsupported projection case.",
+      "prompt": "Can this identity-shortcut fixture validate a block that changes channel count?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Yes", "B": "No"},
+      "reviewed_answer": "B. Dimension-changing blocks require a projection or another dimension-matching strategy excluded here.",
+      "why_it_matters": "A concrete unsupported input is more useful than a vague limitation.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.2", "locator": "Equation 2"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "prediction-12", "phase": "prediction",
+      "objective": "Predict shortcut removal.",
+      "prompt": "If the public block omits the identity shortcut, what output replaces [1.5,0]?",
+      "answer_type": "prediction",
+      "reviewed_answer": "ReLU(F(x)) becomes [0.5,1.0], so both output components differ from the residual block.",
+      "why_it_matters": "The prediction distinguishes the residual branch from the complete residual block.",
+      "source": {"url": "https://arxiv.org/html/1512.03385v1", "section": "3.2", "locator": "Equation 1; PaperLab public fixture"},
+      "check": {"mode": "ungraded"}
+    }
+  ]
+}
