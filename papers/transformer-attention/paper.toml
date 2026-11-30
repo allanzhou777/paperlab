@@ -22,6 +22,7 @@ topics = ["attention", "sequence-modeling", "transformers"]
 prerequisite_concepts = ["linear-algebra", "softmax", "encoder-decoder-models"]
 demonstration_class = "mechanism_oracle"
 compute_class = "cpu-tiny"
+demo_challenge = "missing-mask"
 
 supported_claim = "A standard-library implementation agrees with independent scaled dot-product-attention literals on two fixed inputs and assigns zero causal attention to future positions."
 

@@ -31,6 +31,7 @@ class StudyContent:
     guide_path: Path
     questions_path: Path
     demo_path: Path
+    demo_challenge: str
     questions: tuple[Question, ...]
 
 
@@ -65,8 +66,15 @@ def load_study_content(project_root: Path, slug: str) -> StudyContent:
         guide_path=guide_path,
         questions_path=questions_path,
         demo_path=demo_path,
+        demo_challenge=_demo_challenge(paper),
         questions=questions,
     )
+
+
+def _demo_challenge(paper: dict) -> str:
+    if not isinstance(paper.get("demo_challenge"), str):
+        raise PaperLabError("CONTENT_INVALID", "paper pack has no demo challenge")
+    return paper["demo_challenge"]
 
 
 def check_objective(question: Question, answer: str) -> bool | None:

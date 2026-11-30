@@ -6,6 +6,7 @@ from pathlib import Path
 from .contract import find_project_root
 from .errors import PaperLabError
 from .study import run_demo, run_study, study_status
+from .web import serve
 from .workflow import execute_run
 
 
@@ -26,6 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
     status_parser.add_argument("paper")
     demo_parser = subparsers.add_parser("demo", help="replay the reviewed defense workflow")
     demo_parser.add_argument("paper")
+    serve_parser = subparsers.add_parser("serve", help="serve the plain local web interface")
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -52,6 +56,9 @@ def main(argv: list[str] | None = None) -> int:
             )
         if args.command == "demo":
             return run_demo(root, args.paper)
+        if args.command == "serve":
+            serve(root, args.host, args.port)
+            return 0
         print(json.dumps(study_status(root, args.paper), indent=2, sort_keys=True))
         return 0
     except PaperLabError as error:

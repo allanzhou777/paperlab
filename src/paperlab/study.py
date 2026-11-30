@@ -75,7 +75,7 @@ def run_study(
 
     if session["state"] == "CONTRACT_REVIEW":
         policy = _paper_policy(project_root, slug)
-        _show_contract(policy)
+        _show_contract(policy, content.demo_challenge)
         approval = io.approval()
         if approval.strip().casefold() != "approve":
             print("Execution not approved; resume this session to review the contract again.")
@@ -92,9 +92,7 @@ def run_study(
     if session["state"] == "RUNNING":
         receipt = execute_run(project_root, slug)
         challenge_receipt = execute_run(
-            project_root,
-            slug,
-            implementation_id="missing-mask",
+            project_root, slug, implementation_id=content.demo_challenge
         )
         session["receipt_json"] = receipt["receipt_json"]
         session["challenge_receipt_json"] = challenge_receipt["receipt_json"]
@@ -103,13 +101,13 @@ def run_study(
         if receipt["verdict"] != "PASS" or challenge_receipt["verdict"] != "FAIL":
             raise PaperLabError(
                 "SESSION_EVIDENCE_UNEXPECTED",
-                "study execution expected a valid PASS and missing-mask FAIL",
+                f"study execution expected a valid PASS and {content.demo_challenge} FAIL",
             )
         transition(session, "RUNNING", "RESULT_REVIEW")
         store.save(session)
         print(f"Run verdict: {receipt['verdict']}  Receipt: {receipt['receipt_json']}")
         print(
-            f"Missing-mask challenge: {challenge_receipt['verdict']}  "
+            f"{content.demo_challenge.capitalize()} challenge: {challenge_receipt['verdict']}  "
             f"Receipt: {challenge_receipt['receipt_json']}"
         )
 
@@ -302,13 +300,15 @@ def _paper_policy(project_root: Path, slug: str) -> dict:
     return {"supported_claim": paper["supported_claim"], "non_claims": paper["non_claims"]}
 
 
-def _show_contract(policy: dict) -> None:
+def _show_contract(policy: dict, demo_challenge: str) -> None:
     print("\nExecution contract")
     print(f"Supported claim: {policy['supported_claim']}")
     print("This run does not establish:")
     for non_claim in policy["non_claims"]:
         print(f"- {non_claim}")
-    print("The approved execution runs the valid public fixture and the missing-mask challenge.")
+    print(
+        f"The approved execution runs the valid public fixture and the {demo_challenge} challenge."
+    )
     print("Type 'approve' to continue.")
 
 
