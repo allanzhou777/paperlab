@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "paper_slug": "neural-turing-machine",
+  "question_ids": ["motivation-01", "oracle-08", "prediction-12"],
+  "answers": {
+    "motivation-01": {"answer": "An NTM adds an external memory matrix with differentiable read and write heads.", "confidence": 4, "self_assessment": "correct"},
+    "oracle-08": {"answer": "0.774674", "confidence": 4},
+    "prediction-12": {"answer": "Without sharpening the largest weight falls to 0.622364 and the read is less concentrated.", "confidence": 4, "self_assessment": "correct"}
+  },
+  "approval": "approve",
+  "reflection": "NTM addressing composes content lookup with a differentiable location-update path.",
+  "misconception": "I previously thought the memory head selected one discrete address."
+}

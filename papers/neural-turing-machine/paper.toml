@@ -1,0 +1,38 @@
+schema_version = 1
+id = "graves-2014-ntm"
+slug = "neural-turing-machine"
+title = "Neural Turing Machines"
+authors = ["Alex Graves", "Greg Wayne", "Ivo Danihelka"]
+year = 2014
+venue = "arXiv technical report"
+canonical_url = "https://arxiv.org/abs/1410.5401v2"
+source_version = "arXiv:1410.5401v2"
+catalog_ids = ["aman-top-30-2026-11-20"]
+catalog_resource_id = "neural-turing-machines"
+topics = ["memory", "differentiable-computing", "attention"]
+prerequisite_concepts = ["softmax", "cosine-similarity", "recurrent-networks"]
+demonstration_class = "mechanism_oracle"
+compute_class = "cpu-tiny"
+demo_challenge = "no-sharpening"
+
+supported_claim = "A standard-library NTM addressing pipeline agrees with independently derived content, interpolation, circular shift, sharpening, and read-vector literals on two fixed memories."
+
+non_claims = [
+  "This does not train a Neural Turing Machine or learn an algorithm.",
+  "This does not implement the controller, write erase/add operations, or multiple heads.",
+  "Finite addressing examples do not establish copying, sorting, or associative recall performance.",
+  "Completing the questions does not prove learner mastery.",
+]
+
+[source]
+sources = "SOURCES.md"
+limitations = "LIMITATIONS.md"
+[study]
+guide = "study/guide.md"
+questions = "study/questions.json"
+demo_transcript = "study/demo-transcript.json"
+[lab]
+contract = "lab/repro.toml"
+oracle = "lab/oracle/expected.json"
+derivation = "lab/oracle/derivation.md"
+tolerance_evidence = "lab/oracle/tolerance.md"

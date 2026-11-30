@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "paper_id": "graves-2014-ntm",
+  "questions": [
+    {
+      "id": "motivation-01", "phase": "orientation",
+      "objective": "Identify the architectural extension.",
+      "prompt": "What capability does an NTM add to an ordinary neural controller?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "It adds an external memory matrix accessed through differentiable read and write heads.",
+      "why_it_matters": "The memory interface, not a larger hidden state alone, defines the architecture.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "1-2", "locator": "Introduction and architecture overview"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "memory-02", "phase": "architecture",
+      "objective": "Interpret the memory matrix.",
+      "prompt": "What does one row of the N by M memory matrix represent?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "One addressable M-dimensional memory vector", "B": "One training epoch", "C": "One controller layer", "D": "One loss function"},
+      "reviewed_answer": "A. Each of N rows is an M-dimensional memory location.",
+      "why_it_matters": "Head weightings distribute attention over memory locations.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "2", "locator": "Memory description"},
+      "check": {"mode": "exact", "expected": "A"}
+    },
+    {
+      "id": "read-03", "phase": "mechanism",
+      "objective": "Explain a read vector.",
+      "prompt": "How is a read vector produced from memory and a head weighting?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "It is the weighted sum of memory rows using the normalized nonnegative read weighting.",
+      "why_it_matters": "A soft read remains differentiable with respect to every addressed row.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "2", "locator": "Equation 1"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "content-04", "phase": "mechanism",
+      "objective": "Trace content lookup.",
+      "prompt": "What similarity measure does the paper use between a key and each memory row?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Cosine similarity", "B": "Edit distance", "C": "BLEU", "D": "Cross entropy only"},
+      "reviewed_answer": "A. Cosine similarity is scaled by a positive key strength before softmax.",
+      "why_it_matters": "Content addressing is based on vector similarity rather than a discrete index.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "3.3.1", "locator": "Equations 5-6"},
+      "check": {"mode": "exact", "expected": "A"}
+    },
+    {
+      "id": "normalization-05", "phase": "derivation",
+      "objective": "Check weighting normalization.",
+      "prompt": "What must every head weighting sum to across memory locations?",
+      "answer_type": "numeric",
+      "reviewed_answer": "1, because each addressing stage normalizes the weighting.",
+      "why_it_matters": "This makes the read vector a convex combination of memory rows.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "2 and 3.3", "locator": "Weighting definition and Equations 6-9"},
+      "check": {"mode": "numeric_tolerance", "expected": 1.0, "tolerance": 0.0}
+    },
+    {
+      "id": "interpolation-06", "phase": "mechanism",
+      "objective": "Explain the interpolation gate.",
+      "prompt": "What two weightings does gate g interpolate between?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "It mixes the current content-based weighting with the previous time step's weighting.",
+      "why_it_matters": "The head can either jump by content or continue from its prior focus.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "3.3.2", "locator": "Equation 7"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "shift-07", "phase": "mechanism",
+      "objective": "Interpret location shifting.",
+      "prompt": "Why is the shift operation a circular convolution rather than a hard integer move?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "A normalized shift distribution allows differentiable fractional movement over nearby offsets while circular indexing keeps every location defined.",
+      "why_it_matters": "Location-based iteration remains trainable by gradient descent.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "3.3.2", "locator": "Equation 8"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "oracle-08", "phase": "derivation",
+      "objective": "Reproduce one sharpened weight.",
+      "prompt": "For public pre-sharpen weights [0.3326205, 0.6223642, 0.0450153] and gamma=2, what is the middle final weight to six decimals?",
+      "answer_type": "numeric",
+      "reviewed_answer": "0.774674 after squaring each value and renormalizing.",
+      "why_it_matters": "This independently instantiates Equation 9.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "3.3.2", "locator": "Equation 9; PaperLab derivation"},
+      "check": {"mode": "numeric_tolerance", "expected": 0.7746744833272071, "tolerance": 0.000001}
+    },
+    {
+      "id": "evidence-09", "phase": "evidence",
+      "objective": "Separate addressing arithmetic from learned algorithms.",
+      "prompt": "Which result requires the full trained NTM rather than this addressing pass?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Content weights sum to one", "B": "Sharpening changes the read", "C": "The network learns the copy task", "D": "The read is a weighted memory sum"},
+      "reviewed_answer": "C. Copying requires a controller, writes, sequences, training, and task evaluation.",
+      "why_it_matters": "One differentiable component is not an algorithm-learning reproduction.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "4.1", "locator": "Copy experiments"},
+      "check": {"mode": "exact", "expected": "C"}
+    },
+    {
+      "id": "write-10", "phase": "limits",
+      "objective": "Identify omitted write behavior.",
+      "prompt": "Which two vectors modify memory during an NTM write?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "An erase vector removes selected components and an add vector writes new components.",
+      "why_it_matters": "The local read-only pack cannot demonstrate memory modification.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "2", "locator": "Equations 3-4"},
+      "check": {"mode": "self_review"}
+    },
+    {
+      "id": "limits-11", "phase": "limits",
+      "objective": "Name a concrete unsupported input.",
+      "prompt": "Can this cosine-addressing implementation accept a zero key vector?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Yes", "B": "No"},
+      "reviewed_answer": "B. Cosine similarity is undefined when either vector has zero norm; this pack rejects that case.",
+      "why_it_matters": "The trust boundary should expose invalid numeric inputs rather than silently divide by zero.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "3.3.1", "locator": "Cosine similarity definition"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "prediction-12", "phase": "prediction",
+      "objective": "Predict removal of sharpening.",
+      "prompt": "If the public fixture changes gamma from 2 to 1, what happens to the largest final weight?",
+      "answer_type": "prediction",
+      "reviewed_answer": "It falls from about 0.774674 to the unsharpened 0.622364, so the read becomes less concentrated on the middle row.",
+      "why_it_matters": "The prediction gives Equation 9 an observable consequence.",
+      "source": {"url": "https://arxiv.org/abs/1410.5401v2", "section": "3.3.2", "locator": "Equation 9; PaperLab public fixture"},
+      "check": {"mode": "ungraded"}
+    }
+  ]
+}

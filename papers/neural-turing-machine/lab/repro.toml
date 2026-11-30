@@ -1,0 +1,96 @@
+schema_version = 1
+paper_id = "graves-2014-ntm"
+claim_id = "ntm-addressing-v1"
+executor = "python-script"
+script = "lab/experiment.py"
+timeout_seconds = 5
+result_path = "metrics.json"
+seed = 0
+absolute_tolerance = 1e-9
+tolerance_status = "provisional-pending-cross-platform-measurement"
+oracle = "lab/oracle/expected.json"
+trust_boundary = "committed-pack-local-python"
+
+[[mutant]]
+id = "no-sharpening"
+script = "lab/mutants/no_sharpening.py"
+[[fixture]]
+id = "public"
+input = "lab/fixtures/public.json"
+[[fixture]]
+id = "challenge"
+input = "lab/fixtures/challenge.json"
+
+[[comparison]]
+fixture = "public"
+metric = "content_0"
+target = 0.6652409557748218
+[[comparison]]
+fixture = "public"
+metric = "content_1"
+target = 0.24472847105479764
+[[comparison]]
+fixture = "public"
+metric = "content_2"
+target = 0.09003057317038046
+[[comparison]]
+fixture = "public"
+metric = "weight_0"
+target = 0.2212727646200992
+[[comparison]]
+fixture = "public"
+metric = "weight_1"
+target = 0.7746744833272071
+[[comparison]]
+fixture = "public"
+metric = "weight_2"
+target = 0.004052752052693615
+[[comparison]]
+fixture = "public"
+metric = "read_0"
+target = 0.21722001256740558
+[[comparison]]
+fixture = "public"
+metric = "read_1"
+target = 0.7746744833272071
+
+[[comparison]]
+fixture = "challenge"
+metric = "content_0"
+target = 0.4464790992674147
+[[comparison]]
+fixture = "challenge"
+metric = "content_1"
+target = 0.4464790992674147
+[[comparison]]
+fixture = "challenge"
+metric = "content_2"
+target = 0.05352090073258521
+[[comparison]]
+fixture = "challenge"
+metric = "content_3"
+target = 0.05352090073258521
+[[comparison]]
+fixture = "challenge"
+metric = "weight_0"
+target = 0.40869199967214154
+[[comparison]]
+fixture = "challenge"
+metric = "weight_1"
+target = 0.40869199967214154
+[[comparison]]
+fixture = "challenge"
+metric = "weight_2"
+target = 0.09130800032785842
+[[comparison]]
+fixture = "challenge"
+metric = "weight_3"
+target = 0.09130800032785845
+[[comparison]]
+fixture = "challenge"
+metric = "read_0"
+target = 0.31738399934428313
+[[comparison]]
+fixture = "challenge"
+metric = "read_1"
+target = 0.3173839993442831

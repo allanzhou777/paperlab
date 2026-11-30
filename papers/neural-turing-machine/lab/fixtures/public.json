@@ -1,0 +1,10 @@
+{
+  "id": "public",
+  "memory": [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]],
+  "key": [1.0, 0.0],
+  "strength": 1.0,
+  "previous_weighting": [0.0, 1.0, 0.0],
+  "interpolation_gate": 0.5,
+  "shift_weighting": [0.0, 1.0, 0.0],
+  "sharpening": 2.0
+}
