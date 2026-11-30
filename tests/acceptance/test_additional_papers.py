@@ -37,6 +37,23 @@ def test_additional_demo_mutation_is_rejected(slug: str, mutant: str) -> None:
     assert any(not metric["passed"] for metric in receipt["metrics"])
 
 
+@pytest.mark.parametrize(("slug", "mutant"), PACKS.items())
+def test_additional_demo_completes_valid_and_mutated_runs(slug: str, mutant: str) -> None:
+    result = subprocess.run(
+        [str(CLI), "demo", slug],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "Run verdict: PASS" in result.stdout
+    assert f"{mutant.capitalize()} challenge: FAIL" in result.stdout
+    assert "Session complete:" in result.stdout
+
+
 def _run(slug: str, *arguments: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [str(CLI), "run", slug, *arguments],

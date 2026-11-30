@@ -1,3 +1,4 @@
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,20 @@ PACKS = {
     "neural-turing-machine": ("graves-2014-ntm", "no-sharpening"),
     "resnet-residual": ("he-2015-resnet", "missing-shortcut"),
 }
+
+
+def test_catalog_local_pack_links_resolve_to_matching_metadata() -> None:
+    with (ROOT / "catalogs" / "aman-top-30-2026-11-20.toml").open("rb") as stream:
+        catalog = tomllib.load(stream)
+    linked = {
+        item["id"]: item["local_pack"] for item in catalog["resource"] if "local_pack" in item
+    }
+
+    assert len(linked) == 4
+    for resource_id, slug in linked.items():
+        with (ROOT / "papers" / slug / "paper.toml").open("rb") as stream:
+            paper = tomllib.load(stream)
+        assert paper["catalog_resource_id"] == resource_id
 
 
 @pytest.mark.parametrize(("slug", "identity"), PACKS.items())
