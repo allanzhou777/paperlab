@@ -93,7 +93,7 @@ function addTitle(slide, title, subtitle) {
   }
 }
 
-function addFooter(slide, evidence) {
+function addFooter(slide, evidence, url) {
   slide.addText(evidence, {
     x: 0.62,
     y: 7.02,
@@ -102,6 +102,7 @@ function addFooter(slide, evidence) {
     fontFace: "Arial",
     fontSize: 9,
     color: C.dim,
+    hyperlink: { url },
     margin: 0,
     isTextBox: true,
   });
@@ -371,7 +372,11 @@ Code described by these slides: ${codeCommit}
     margin: 0,
     isTextBox: true,
   });
-  addFooter(slide, "Evidence: BUILD_STEPS.md · THIRD_PARTY.md · commits bd0490d through 5e70c5e");
+  addFooter(
+    slide,
+    "Evidence: BUILD_STEPS.md · THIRD_PARTY.md · commits bd0490d through 5e70c5e",
+    `${repo}/blob/${codeCommit}/BUILD_STEPS.md`,
+  );
   slide.addNotes(`
 I started from scratch. Commit bd0490d froze the contract and independent values before production code existed. Its black-box acceptance test intentionally failed because the paperlab executable did not exist. Gate 1 added the smallest implementation that could make the public and challenge checks pass.
 
@@ -519,7 +524,11 @@ Agent assistance covered planning, code generation and tests. I reviewed the cla
     margin: 0,
     isTextBox: true,
   });
-  addFooter(slide, "Evidence: docs/decisions/01-asymmetric-attention-oracle.md · tests/unit/test_oracle_discrimination.py");
+  addFooter(
+    slide,
+    "Evidence: docs/decisions/01-asymmetric-attention-oracle.md · tests/unit/test_oracle_discrimination.py",
+    `${repo}/blob/${codeCommit}/docs/decisions/01-asymmetric-attention-oracle.md`,
+  );
   slide.addNotes(`
 This is the real debugging story I preserved instead of manufacturing one later.
 
@@ -609,7 +618,11 @@ I rejected it before building the evaluator and replaced it with Q not equal to 
     margin: 0,
     isTextBox: true,
   });
-  addFooter(slide, "Evidence: src/paperlab/tutor.py · tests/unit/test_tutor.py · THIRD_PARTY.md");
+  addFooter(
+    slide,
+    "Evidence: src/paperlab/tutor.py · tests/unit/test_tutor.py · THIRD_PARTY.md",
+    `${repo}/blob/${codeCommit}/src/paperlab/tutor.py`,
+  );
   slide.addNotes(`
 The user-facing goal changed during development. The project began as an executable paper reproduction runner, but I wanted something I would actually use for exam-style study.
 
@@ -744,7 +757,11 @@ The tests drive a full session across every reviewed Transformer question and ve
     margin: 0,
     isTextBox: true,
   });
-  addFooter(slide, "Evidence: reports/reference/valid.json · reports/reference/missing-mask.json · tests/acceptance/test_attention_mutants.py");
+  addFooter(
+    slide,
+    "Evidence: reports/reference/valid.json · reports/reference/missing-mask.json · tests/acceptance/test_attention_mutants.py",
+    `${repo}/blob/${codeCommit}/reports/reference/valid.json`,
+  );
   slide.addNotes(`
 This is the test I would show when the staff asks for a check that catches a wrong result.
 
@@ -826,7 +843,11 @@ The full suite also covers seven other broken mechanisms, stale run IDs, failed 
     margin: 0,
     isTextBox: true,
   });
-  addFooter(slide, "Evidence: LIMITATIONS.md · papers/*/LIMITATIONS.md · docs/CLAIMS.md");
+  addFooter(
+    slide,
+    "Evidence: LIMITATIONS.md · papers/*/LIMITATIONS.md · docs/CLAIMS.md",
+    `${repo}/blob/${codeCommit}/LIMITATIONS.md`,
+  );
   slide.addNotes(`
 I will close with the boundary rather than a feature wish list.
 
