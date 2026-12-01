@@ -1,5 +1,6 @@
 .DS_Store
 .paperlab/
+slides/build/
 .pytest_cache/
 .ruff_cache/
 .uv-cache/

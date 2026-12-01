@@ -20,7 +20,8 @@ Gate 0 freezes the catalog snapshot, first-paper claim, asymmetric public and ch
 
 ## Setup and defense check
 
-Install the pinned development environment once, while network access is available:
+Requirements: Python 3.11 or newer and uv 0.12 or newer. Install the pinned
+development environment once, while network access is available:
 
 ```bash
 uv sync --frozen
@@ -91,3 +92,5 @@ and implementation, while the committed oracles, tests, decisions, and accepted 
 define the human-reviewed evidence boundary.
 
 For presentation claims and boundaries, see [docs/DEFENSE.md](docs/DEFENSE.md), [docs/CLAIMS.md](docs/CLAIMS.md), and [LIMITATIONS.md](LIMITATIONS.md).
+The submission manifest and final slide files are in [SUBMISSION.md](SUBMISSION.md)
+and [slides/](slides/).
