@@ -14,6 +14,7 @@ from .study import run_demo
 from .tutor import (
     continue_tutor,
     current_question,
+    list_tutor_sessions,
     load_tutor,
     run_prediction,
     skill_map,
@@ -47,7 +48,7 @@ def create_server(project_root: Path, host: str, port: int) -> HTTPServer:
         def do_GET(self) -> None:
             path = urlparse(self.path).path
             if path == "/":
-                self._respond(HTTPStatus.OK, render_index(papers))
+                self._respond(HTTPStatus.OK, render_index(papers, project_root))
                 return
             parts = _path_parts(path)
             if len(parts) == 3 and parts[0] == "tutor" and parts[1] in slugs:
@@ -76,7 +77,7 @@ def create_server(project_root: Path, host: str, port: int) -> HTTPServer:
                 and parts[2:] == ["prediction", "start"]
             ):
                 try:
-                    session = start_prediction_lab(project_root, parts[1])
+                    session = start_prediction_lab(project_root, parts[1], surface="web")
                 except PaperLabError as error:
                     self._paperlab_error(error)
                     return
@@ -89,7 +90,7 @@ def create_server(project_root: Path, host: str, port: int) -> HTTPServer:
                 and parts[2] == "start"
             ):
                 try:
-                    session = start_tutor(project_root, parts[1])
+                    session = start_tutor(project_root, parts[1], surface="web")
                 except PaperLabError as error:
                     self._paperlab_error(error)
                     return
@@ -201,7 +202,7 @@ def execute_demo(project_root: Path, slug: str) -> tuple[str, int]:
     return output.getvalue(), exit_code
 
 
-def render_index(papers: tuple[PaperSummary, ...]) -> str:
+def render_index(papers: tuple[PaperSummary, ...], project_root: Path | None = None) -> str:
     cards = []
     for paper in papers:
         authors = ", ".join(paper.authors)
@@ -238,8 +239,45 @@ def render_index(papers: tuple[PaperSummary, ...]) -> str:
         "<header><h1>PaperLab</h1>"
         "<p>One question at a time, then a locked prediction and bounded mechanism check.</p></header>"
         '<main><p class="note">Runs require a clean Git checkout. No network or model is used.</p>'
+        + _render_saved_sessions(papers, project_root)
         + "".join(cards)
         + "</main>",
+    )
+
+
+def _render_saved_sessions(papers: tuple[PaperSummary, ...], project_root: Path | None) -> str:
+    if project_root is None:
+        return ""
+    paper_by_slug = {paper.slug: paper for paper in papers}
+    sessions = [
+        session for paper in papers for session in list_tutor_sessions(project_root, paper.slug)
+    ]
+    sessions.sort(key=lambda item: item.get("updated_at", ""), reverse=True)
+    if not sessions:
+        return (
+            '<section class="saved"><h2>Saved sessions</h2>'
+            '<p class="note">Every web answer is saved locally after submission. '
+            "Sessions will appear here and survive server restarts.</p></section>"
+        )
+    items = []
+    for session in sessions[:8]:
+        paper = paper_by_slug[session["paper_slug"]]
+        attempts = sum(len(response.get("attempts", [])) for response in session["responses"])
+        mode = "Prediction lab" if session.get("mode") == "prediction_lab" else "Full Socratic quiz"
+        updated = session.get("updated_at", "").replace("T", " ")[:16] + " UTC"
+        items.append(
+            '<li class="saved-session">'
+            f"<div><strong>{html.escape(paper.title)}</strong><br>"
+            f'<span class="meta">{html.escape(mode)} · {attempts} submitted '
+            f"{'attempt' if attempts == 1 else 'attempts'} · {html.escape(updated)}</span></div>"
+            f'<a class="button-link" href="/tutor/{html.escape(paper.slug, quote=True)}/'
+            f'{html.escape(session["session_id"], quote=True)}">Resume</a></li>'
+        )
+    return (
+        '<section class="saved"><h2>Saved sessions</h2>'
+        '<p class="note">Saved after every submitted attempt under <code>.paperlab/</code>. '
+        "Local only: not pushed to GitHub or backed up automatically.</p>"
+        f"<ul>{''.join(items)}</ul></section>"
     )
 
 
@@ -263,6 +301,7 @@ def render_tutor(
             if session["stage"] == "prediction_lab"
             else _render_skill_map(content, session)
         )
+        + _render_session_history(content, session)
     )
     view = session["view"]
     if view in {"question", "retry"} and question:
@@ -417,6 +456,41 @@ def _render_lab_progress(session: dict) -> str:
         for index, label in enumerate(labels, start=1)
     )
     return f'<ol class="lab-progress">{items}</ol>'
+
+
+def _render_session_history(content: StudyContent, session: dict) -> str:
+    responses = session.get("responses", [])
+    if not responses:
+        return (
+            '<p class="meta">This session is saved locally. Each submitted attempt is recorded.</p>'
+        )
+    questions = {question.id: question for question in content.questions}
+    items = []
+    for response in responses:
+        question = questions.get(response.get("question_id"))
+        if question is None:
+            continue
+        attempts = "".join(
+            "<li>"
+            f"<strong>Attempt {index}:</strong> {html.escape(attempt['answer'])} "
+            f'<span class="meta">(confidence {attempt["confidence"]}/5)</span></li>'
+            for index, attempt in enumerate(response.get("attempts", []), start=1)
+        )
+        reviewed = ""
+        if response.get("revealed") and response.get("reviewed_answer"):
+            reviewed = (
+                '<p class="meta"><strong>Reviewed:</strong> '
+                f"{html.escape(response['reviewed_answer'])}</p>"
+            )
+        items.append(
+            '<li class="history-item">'
+            f"<strong>{html.escape(question.prompt)}</strong><ul>{attempts}</ul>{reviewed}</li>"
+        )
+    return (
+        f'<details class="session-history"><summary>Saved responses ({len(responses)})</summary>'
+        '<p class="meta">This record updates after every submission and survives server restarts.</p>'
+        f"<ol>{''.join(items)}</ol></details>"
+    )
 
 
 def _render_assessment(base: str, question: Question, session: dict) -> str:
@@ -594,6 +668,14 @@ def _page(title: str, body: str) -> str:
     button.secondary {{ background: #fff; color: #161616; }}
     button.secondary:hover, button.secondary:focus {{ background: #161616; color: #fff; }}
     a {{ color: #0645ad; }}
+    .saved {{ border: 1px solid #999; margin: 1.5rem 0 2rem; padding: 1rem; }}
+    .saved h2 {{ margin-top: 0; }}
+    .saved ul {{ list-style: none; margin: 0; padding: 0; }}
+    .saved-session {{ align-items: center; border-top: 1px solid #ddd; display: flex;
+                      gap: 1rem; justify-content: space-between; padding: .7rem 0; }}
+    .button-link {{ border: 1px solid #161616; color: #161616; padding: .4rem .7rem;
+                    text-decoration: none; white-space: nowrap; }}
+    .button-link:hover, .button-link:focus {{ background: #161616; color: #fff; }}
     .panel {{ border-top: 1px solid #bbb; margin-top: 1.5rem; padding-top: 1rem; }}
     .eyebrow {{ color: #555; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }}
     textarea {{ box-sizing: border-box; display: block; width: 100%; margin: .4rem 0 1rem;
@@ -625,6 +707,9 @@ def _page(title: str, body: str) -> str:
     th, td {{ border: 1px solid #aaa; padding: .55rem; text-align: right; }}
     th:first-child, td:first-child {{ text-align: left; }}
     .result {{ border-left: 3px solid #161616; font-size: 1.2rem; padding: .6rem 1rem; }}
+    .session-history {{ border: 1px solid #bbb; margin: 1rem 0; padding: .75rem 1rem; }}
+    .session-history summary {{ cursor: pointer; font-weight: 700; }}
+    .history-item {{ margin: .8rem 0; }}
   </style>
 </head>
 <body>{body}</body>

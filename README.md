@@ -60,7 +60,17 @@ Every paper also has two longer paths:
 
 The server binds to localhost by default, has no JavaScript framework, makes no network
 requests, and stores generated sessions and receipts only under ignored `.paperlab/`
-state. The tutor is deterministic project software, not an LLM call.
+state. Every web submission is written into its resumable session and an append-only
+local answer log; the homepage lists recent sessions. This data survives server restarts
+but is intentionally not pushed to GitHub or backed up automatically.
+
+PaperLab is a bounded, deterministic workflow agent rather than a generative LLM agent:
+it owns the learning state, chooses the next allowed transition, withholds feedback,
+runs registered experiment tools, validates their structured output, and records evidence.
+It adapts four interaction ideas from Jane Street's Socratic Tutor skill, but does not
+import or execute that skill; the state machine, persistence, UI, experiments, and checks
+are PaperLab code. It does not currently generate new questions or semantically grade
+free-form answers.
 
 Current command:
 

@@ -1,4 +1,5 @@
 import json
+import os
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,7 +25,7 @@ class TutorStore:
         self.directory.mkdir(parents=True, exist_ok=True)
         self.slug = slug
 
-    def create(self, content: StudyContent) -> dict:
+    def create(self, content: StudyContent, *, surface: str = "api") -> dict:
         diagnostic_ids = _diagnostic_ids(content.questions)
         remaining_ids = [
             question.id for question in content.questions if question.id not in diagnostic_ids
@@ -36,6 +37,8 @@ class TutorStore:
             "paper_slug": self.slug,
             "paper_id": content.paper_id,
             "source_version": content.source_version,
+            "surface": surface,
+            "mode": "full_quiz",
             "stage": "diagnostic",
             "view": "question",
             "question_order": diagnostic_ids + remaining_ids,
@@ -48,7 +51,9 @@ class TutorStore:
         self.save(session)
         return session
 
-    def create_prediction_lab(self, content: StudyContent, experiment_id: str) -> dict:
+    def create_prediction_lab(
+        self, content: StudyContent, experiment_id: str, *, surface: str = "api"
+    ) -> dict:
         question_order = [
             question.id
             for question in content.questions
@@ -65,6 +70,8 @@ class TutorStore:
             "paper_slug": self.slug,
             "paper_id": content.paper_id,
             "source_version": content.source_version,
+            "surface": surface,
+            "mode": "prediction_lab",
             "stage": "prediction_lab",
             "view": "question",
             "question_order": question_order,
@@ -98,6 +105,48 @@ class TutorStore:
         temporary.write_text(json.dumps(session, indent=2, sort_keys=True) + "\n")
         temporary.replace(path)
 
+    def record_answer_event(
+        self, session: dict, question: Question, answer: str, confidence: int, attempt: int
+    ) -> None:
+        if session.get("surface") != "web":
+            return
+        history_directory = self.directory.parents[1] / "history"
+        history_directory.mkdir(parents=True, exist_ok=True)
+        event = {
+            "schema_version": 1,
+            "event": "answer_submitted",
+            "session_id": session["session_id"],
+            "paper_slug": self.slug,
+            "source_version": session["source_version"],
+            "mode": session["mode"],
+            "question_id": question.id,
+            "attempt": attempt,
+            "answer": answer,
+            "confidence": confidence,
+            "recorded_at": _utc_now(),
+        }
+        path = history_directory / f"{self.slug}.jsonl"
+        with path.open("a") as stream:
+            stream.write(json.dumps(event, sort_keys=True) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+
+    def list_web_sessions(self) -> list[dict]:
+        sessions = []
+        for path in self.directory.glob("*.json"):
+            try:
+                session = json.loads(path.read_text())
+            except (OSError, json.JSONDecodeError):
+                continue
+            if (
+                session.get("schema_version") == 1
+                and session.get("paper_slug") == self.slug
+                and session.get("surface") == "web"
+                and isinstance(session.get("responses"), list)
+            ):
+                sessions.append(session)
+        return sorted(sessions, key=lambda item: item.get("updated_at", ""), reverse=True)
+
     def path(self, session_id: str) -> Path:
         if len(session_id) != 12 or any(
             character not in "0123456789abcdef" for character in session_id
@@ -106,14 +155,21 @@ class TutorStore:
         return self.directory / f"{session_id}.json"
 
 
-def start_tutor(project_root: Path, slug: str) -> dict:
+def start_tutor(project_root: Path, slug: str, *, surface: str = "api") -> dict:
     content = load_study_content(project_root, slug)
-    return TutorStore(project_root, slug).create(content)
+    return TutorStore(project_root, slug).create(content, surface=surface)
 
 
-def start_prediction_lab(project_root: Path, slug: str) -> dict:
+def start_prediction_lab(project_root: Path, slug: str, *, surface: str = "api") -> dict:
     content = load_study_content(project_root, slug)
-    return TutorStore(project_root, slug).create_prediction_lab(content, "attention-score-storage")
+    return TutorStore(project_root, slug).create_prediction_lab(
+        content, "attention-score-storage", surface=surface
+    )
+
+
+def list_tutor_sessions(project_root: Path, slug: str) -> list[dict]:
+    load_study_content(project_root, slug)
+    return TutorStore(project_root, slug).list_web_sessions()
 
 
 def load_tutor(project_root: Path, slug: str, session_id: str) -> tuple[StudyContent, dict]:
@@ -157,6 +213,9 @@ def submit_answer(
         raise PaperLabError("TUTOR_STATE_INVALID", "session has no current question")
 
     response = _current_response(session, question.id)
+    attempt_number = len(response["attempts"]) + 1 if response else 1
+    store = TutorStore(project_root, slug)
+    store.record_answer_event(session, question, answer.strip(), confidence, attempt_number)
     if response is None:
         response = {
             "question_id": question.id,
@@ -172,7 +231,7 @@ def submit_answer(
     )
     if question.lab and question.lab.get("step") == "predict":
         session["view"] = "experiment_ready"
-        TutorStore(project_root, slug).save(session)
+        store.save(session)
         return content, session
     objective = check_objective(question, answer)
     if objective is False and len(response["attempts"]) == 1:
@@ -183,7 +242,7 @@ def submit_answer(
         response["reviewed_answer"] = question.reviewed_answer
         response["objective_passed"] = objective
         session["view"] = "assessment" if objective is None else "feedback"
-    TutorStore(project_root, slug).save(session)
+    store.save(session)
     return content, session
 
 

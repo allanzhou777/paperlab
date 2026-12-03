@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 from unittest.mock import patch
 
@@ -24,6 +25,21 @@ def test_index_lists_pack_and_demo_action() -> None:
     assert "Start full Socratic quiz" in page
     assert "Open 128 → 256 prediction lab" in page
     assert "No network or model is used" in page
+
+
+def test_index_lists_resumable_web_sessions(tmp_path: Path) -> None:
+    pack = tmp_path / "papers" / "transformer-attention"
+    pack.parent.mkdir()
+    shutil.copytree(ROOT / "papers" / "transformer-attention", pack)
+    created = start_prediction_lab(tmp_path, "transformer-attention", surface="web")
+    submit_answer(tmp_path, "transformer-attention", created["session_id"], "B", 5)
+
+    page = render_index(list_papers(tmp_path), tmp_path)
+
+    assert "Saved sessions" in page
+    assert "1 submitted attempt" in page
+    assert f"/tutor/transformer-attention/{created['session_id']}" in page
+    assert "not pushed to GitHub or backed up automatically" in page
 
 
 def test_demo_output_is_escaped() -> None:

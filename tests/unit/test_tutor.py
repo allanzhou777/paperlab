@@ -1,8 +1,11 @@
+import json
+import shutil
 from pathlib import Path
 
 from paperlab.tutor import (
     continue_tutor,
     current_question,
+    list_tutor_sessions,
     load_tutor,
     run_prediction,
     skill_map,
@@ -134,3 +137,33 @@ def test_prediction_lab_locks_answer_until_exact_code_runs() -> None:
         {"tokens": 256, "entries": 65_536, "bytes": 262_144},
     ]
     assert response["experiment"]["byte_ratio"] == 4.0
+
+
+def test_web_answer_is_resumable_and_appended_to_history(tmp_path: Path) -> None:
+    pack = tmp_path / "papers" / SLUG
+    pack.parent.mkdir()
+    shutil.copytree(ROOT / "papers" / SLUG, pack)
+    created = start_prediction_lab(tmp_path, SLUG, surface="web")
+
+    submit_answer(tmp_path, SLUG, created["session_id"], "B", 5)
+
+    _, restarted_session = load_tutor(tmp_path, SLUG, created["session_id"])
+    assert restarted_session["responses"][0]["attempts"][0]["answer"] == "B"
+    assert list_tutor_sessions(tmp_path, SLUG)[0]["session_id"] == created["session_id"]
+    history_path = tmp_path / ".paperlab" / "history" / f"{SLUG}.jsonl"
+    events = [json.loads(line) for line in history_path.read_text().splitlines()]
+    assert events == [
+        {
+            "answer": "B",
+            "attempt": 1,
+            "confidence": 5,
+            "event": "answer_submitted",
+            "mode": "prediction_lab",
+            "paper_slug": SLUG,
+            "question_id": "storage-code-13",
+            "recorded_at": events[0]["recorded_at"],
+            "schema_version": 1,
+            "session_id": created["session_id"],
+            "source_version": "arXiv:1706.03762v7",
+        }
+    ]
