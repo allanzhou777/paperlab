@@ -2,7 +2,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from paperlab.catalog import list_papers
-from paperlab.tutor import load_tutor, start_tutor, submit_answer
+from paperlab.tutor import (
+    continue_tutor,
+    load_tutor,
+    run_prediction,
+    start_prediction_lab,
+    start_tutor,
+    submit_answer,
+)
 from paperlab.web import execute_demo, render_index, render_result, render_tutor
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,7 +21,8 @@ def test_index_lists_pack_and_demo_action() -> None:
     assert "Attention Is All You Need" in page
     assert 'action="/demo/transformer-attention"' in page
     assert 'action="/tutor/transformer-attention/start"' in page
-    assert "Start Socratic quiz" in page
+    assert "Start full Socratic quiz" in page
+    assert "Open 128 → 256 prediction lab" in page
     assert "No network or model is used" in page
 
 
@@ -72,6 +80,33 @@ def test_tutor_wrong_objective_answer_shows_probe_not_answer() -> None:
     assert "Try a narrower step" in page
     assert "what rules out your first choice" in page
     assert "Reviewed answer" not in page
+
+
+def test_prediction_lab_shows_exact_code_but_hides_result_until_run() -> None:
+    paper = next(paper for paper in list_papers(ROOT) if paper.slug == "transformer-attention")
+    created = start_prediction_lab(ROOT, paper.slug)
+    session_id = created["session_id"]
+    content, session = load_tutor(ROOT, paper.slug, session_id)
+
+    page = render_tutor(paper, content, session, ROOT)
+    assert "What does the displayed program measure?" in page
+    assert "Exact code that will run" in page
+    assert "TOKEN_LENGTHS = (128, 256)" in page
+    assert "Observed byte ratio" not in page
+
+    submit_answer(ROOT, paper.slug, session_id, "B", 5)
+    continue_tutor(ROOT, paper.slug, session_id)
+    content, session = submit_answer(ROOT, paper.slug, session_id, "4", 5)
+    locked = render_tutor(paper, content, session, ROOT)
+    assert "Prediction locked" in locked
+    assert "Observed byte ratio" not in locked
+    assert "Reviewed answer" not in locked
+
+    content, session = run_prediction(ROOT, paper.slug, session_id)
+    result = render_tutor(paper, content, session, ROOT)
+    assert "Observed byte ratio: 4.00×" in result
+    assert "262,144" in result
+    assert "Executed source" in result
 
 
 def _fake_demo(project_root: Path, slug: str) -> int:

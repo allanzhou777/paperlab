@@ -9,12 +9,15 @@ from urllib.parse import parse_qs, unquote, urlparse
 from .catalog import PaperSummary, list_papers
 from .content import Question, StudyContent
 from .errors import PaperLabError
+from .prediction import load_experiment_source
 from .study import run_demo
 from .tutor import (
     continue_tutor,
     current_question,
     load_tutor,
+    run_prediction,
     skill_map,
+    start_prediction_lab,
     start_tutor,
     submit_answer,
     submit_assessment,
@@ -55,7 +58,7 @@ def create_server(project_root: Path, host: str, port: int) -> HTTPServer:
                     return
                 self._respond(
                     HTTPStatus.OK,
-                    render_tutor(papers_by_slug[parts[1]], content, session),
+                    render_tutor(papers_by_slug[parts[1]], content, session, project_root),
                 )
                 return
             self._respond(HTTPStatus.NOT_FOUND, render_message("Not found", "Unknown page."))
@@ -65,6 +68,19 @@ def create_server(project_root: Path, host: str, port: int) -> HTTPServer:
             parts = _path_parts(path)
             if len(parts) == 2 and parts[0] == "demo" and parts[1] in slugs:
                 self._run_demo(parts[1])
+                return
+            if (
+                len(parts) == 4
+                and parts[0] == "tutor"
+                and parts[1] == "transformer-attention"
+                and parts[2:] == ["prediction", "start"]
+            ):
+                try:
+                    session = start_prediction_lab(project_root, parts[1])
+                except PaperLabError as error:
+                    self._paperlab_error(error)
+                    return
+                self._redirect(f"/tutor/{parts[1]}/{session['session_id']}")
                 return
             if (
                 len(parts) == 3
@@ -113,6 +129,8 @@ def create_server(project_root: Path, host: str, port: int) -> HTTPServer:
                     )
                 elif action == "continue":
                     continue_tutor(project_root, slug, session_id)
+                elif action == "run-experiment":
+                    run_prediction(project_root, slug, session_id)
                 else:
                     self._respond(
                         HTTPStatus.NOT_FOUND,
@@ -187,6 +205,13 @@ def render_index(papers: tuple[PaperSummary, ...]) -> str:
     cards = []
     for paper in papers:
         authors = ", ".join(paper.authors)
+        prediction_action = ""
+        if paper.slug == "transformer-attention":
+            prediction_action = (
+                '<form class="inline" method="post" '
+                'action="/tutor/transformer-attention/prediction/start">'
+                '<button type="submit">Open 128 → 256 prediction lab</button></form>'
+            )
         cards.append(
             "".join(
                 [
@@ -197,8 +222,9 @@ def render_index(papers: tuple[PaperSummary, ...]) -> str:
                         f"{html.escape(paper.source_version)}</p>"
                     ),
                     f"<p>{html.escape(paper.supported_claim)}</p>",
+                    prediction_action,
                     f'<form class="inline" method="post" action="/tutor/{html.escape(paper.slug, quote=True)}/start">',
-                    '<button type="submit">Start Socratic quiz</button>',
+                    '<button class="secondary" type="submit">Start full Socratic quiz</button>',
                     "</form>",
                     f'<form method="post" action="/demo/{html.escape(paper.slug, quote=True)}">',
                     '<button class="secondary" type="submit">Run reviewed replay</button>',
@@ -217,7 +243,12 @@ def render_index(papers: tuple[PaperSummary, ...]) -> str:
     )
 
 
-def render_tutor(paper: PaperSummary, content: StudyContent, session: dict) -> str:
+def render_tutor(
+    paper: PaperSummary,
+    content: StudyContent,
+    session: dict,
+    project_root: Path | None = None,
+) -> str:
     session_id = session["session_id"]
     base = f"/tutor/{html.escape(paper.slug, quote=True)}/{session_id}"
     question = current_question(content, session)
@@ -227,15 +258,23 @@ def render_tutor(paper: PaperSummary, content: StudyContent, session: dict) -> s
         f"<h1>{html.escape(paper.title)}</h1>"
         f'<p class="meta">{html.escape(session["stage"].replace("_", " ").title())} · '
         f"question {progress} of {len(session['question_order'])}</p>"
-        + _render_skill_map(content, session)
+        + (
+            _render_lab_progress(session)
+            if session["stage"] == "prediction_lab"
+            else _render_skill_map(content, session)
+        )
     )
     view = session["view"]
     if view in {"question", "retry"} and question:
-        body = _render_question(base, question, session)
+        body = _render_question(base, paper.slug, question, session, project_root)
     elif view == "assessment" and question:
         body = _render_assessment(base, question, session)
     elif view == "feedback" and question:
         body = _render_feedback(base, question, session)
+    elif view == "experiment_ready" and question:
+        body = _render_experiment_ready(base, paper.slug, question, session, project_root)
+    elif view == "experiment_result" and question:
+        body = _render_experiment_result(base, question, session)
     elif view == "diagnostic_map":
         body = (
             '<section class="panel"><h2>Diagnostic complete</h2>'
@@ -244,19 +283,33 @@ def render_tutor(paper: PaperSummary, content: StudyContent, session: dict) -> s
             f'<form method="post" action="{base}/continue"><button type="submit">Begin focused quiz</button></form></section>'
         )
     elif view == "complete":
-        body = (
-            '<section class="panel"><h2>Quiz complete</h2>'
-            "<p>Your responses are saved locally. The optional evidence check now runs the "
-            "paper mechanism and a known-bad variant against independent values.</p>"
-            f'<form method="post" action="/demo/{html.escape(paper.slug, quote=True)}">'
-            '<button type="submit">Run mechanism evidence check</button></form></section>'
-        )
+        if session["diagnostic_count"] == 0:
+            body = (
+                '<section class="panel"><h2>Prediction lab complete</h2>'
+                "<p>You identified the measured quantity, committed a prediction before "
+                "execution, and reconciled it with a bounded result.</p>"
+                '<p><a href="/">Return to all papers</a></p></section>'
+            )
+        else:
+            body = (
+                '<section class="panel"><h2>Quiz complete</h2>'
+                "<p>Your responses are saved locally. The optional evidence check now runs the "
+                "paper mechanism and a known-bad variant against independent values.</p>"
+                f'<form method="post" action="/demo/{html.escape(paper.slug, quote=True)}">'
+                '<button type="submit">Run mechanism evidence check</button></form></section>'
+            )
     else:
         body = "<p>This tutor session has an unsupported state.</p>"
     return _page(f"Quiz · {paper.title}", header + body + "</main>")
 
 
-def _render_question(base: str, question: Question, session: dict) -> str:
+def _render_question(
+    base: str,
+    slug: str,
+    question: Question,
+    session: dict,
+    project_root: Path | None,
+) -> str:
     response = _response_for(session, question.id)
     retry = session["view"] == "retry" and response
     probe = ""
@@ -288,10 +341,82 @@ def _render_question(base: str, question: Question, session: dict) -> str:
         f"<h2>{html.escape(question.prompt)}</h2>"
         f'<p class="meta">Source: {html.escape(question.source["section"])} · '
         f"{html.escape(question.source['locator'])}</p>"
-        f'<form method="post" action="{base}/answer">{choices}'
+        + _render_experiment_code(project_root, slug, question)
+        + f'<form method="post" action="{base}/answer">{choices}'
         + _confidence_inputs()
         + '<button type="submit">Submit answer</button></form></section>'
     )
+
+
+def _render_experiment_ready(
+    base: str,
+    slug: str,
+    question: Question,
+    session: dict,
+    project_root: Path | None,
+) -> str:
+    response = _required_response(session, question.id)
+    return (
+        '<section class="panel"><p class="eyebrow">Prediction locked</p>'
+        "<h2>Your answer is recorded. Run the two allocations to reveal the result.</h2>"
+        f"<p><strong>Your prediction:</strong> {html.escape(response['attempts'][-1]['answer'])}×</p>"
+        '<p class="note">No reviewed answer or observed ratio is shown before execution.</p>'
+        + _render_experiment_code(project_root, slug, question)
+        + f'<form method="post" action="{base}/run-experiment">'
+        '<button type="submit">Run 128 and 256 token allocations</button></form></section>'
+    )
+
+
+def _render_experiment_result(base: str, question: Question, session: dict) -> str:
+    response = _required_response(session, question.id)
+    result = response["experiment"]
+    rows = "".join(
+        f"<tr><td>{run['tokens']}</td><td>{run['entries']:,}</td><td>{run['bytes']:,}</td></tr>"
+        for run in result["runs"]
+    )
+    outcome = _response_outcome(response)
+    return (
+        f'<section class="panel"><p class="eyebrow">{html.escape(outcome)}</p>'
+        "<h2>Observed allocation result</h2>"
+        "<table><thead><tr><th>Tokens</th><th>FP32 entries</th><th>Bytes</th></tr></thead>"
+        f"<tbody>{rows}</tbody></table>"
+        f'<p class="result"><strong>Observed byte ratio: {result["byte_ratio"]:.2f}×</strong></p>'
+        '<ul class="transcript">'
+        f"<li><strong>Your prediction:</strong> {html.escape(response['attempts'][-1]['answer'])}×</li>"
+        f"<li><strong>Reviewed answer:</strong> {html.escape(question.reviewed_answer)}</li>"
+        f"<li><strong>Why it matters:</strong> {html.escape(question.why_it_matters)}</li>"
+        "</ul>"
+        '<p class="note"><strong>Boundary:</strong> This measures one dense FP32 score buffer. '
+        "It does not establish total model memory, runtime, KV-cache cost, or paper-level accuracy.</p>"
+        f'<p class="meta">Executed source: {html.escape(result["source_path"])} · '
+        f"SHA-256 {html.escape(result['source_sha256'][:12])}…</p>"
+        f'<form method="post" action="{base}/continue"><button type="submit">Finish lab</button></form>'
+        "</section>"
+    )
+
+
+def _render_experiment_code(project_root: Path | None, slug: str, question: Question) -> str:
+    if not question.lab:
+        return ""
+    if project_root is None:
+        return '<p class="note">Experiment source is available in the paper pack.</p>'
+    source = load_experiment_source(project_root, slug, question.lab["id"])
+    return (
+        '<details class="code" open><summary>Exact code that will run</summary>'
+        f'<p class="meta">{html.escape(source.display_path)} · SHA-256 '
+        f"{html.escape(source.sha256[:12])}…</p>"
+        f"<pre><code>{html.escape(source.text)}</code></pre></details>"
+    )
+
+
+def _render_lab_progress(session: dict) -> str:
+    step = min(session["position"] + 1, len(session["question_order"]))
+    labels = ("Understand the code", "Predict, run, reconcile")
+    items = "".join(
+        f'<li class="{("current" if index == step else "")}">{index}. {label}</li>'
+        for index, label in enumerate(labels, start=1)
+    )
+    return f'<ol class="lab-progress">{items}</ol>'
 
 
 def _render_assessment(base: str, question: Question, session: dict) -> str:
@@ -489,6 +614,17 @@ def _page(title: str, body: str) -> str:
     .demo-output h3 {{ margin: 1rem 0 .25rem; font-size: 1rem; }}
     .transcript {{ margin: .5rem 0 1rem; padding-left: 1.4rem; }}
     .transcript li {{ margin: .35rem 0; }}
+    .lab-progress {{ display: flex; gap: .6rem; list-style: none; padding: 0; }}
+    .lab-progress li {{ border: 1px solid #aaa; padding: .45rem .7rem; }}
+    .lab-progress li.current {{ border-color: #161616; font-weight: 700; }}
+    details.code {{ border: 1px solid #bbb; margin: 1rem 0; padding: .75rem; }}
+    details.code summary {{ cursor: pointer; font-weight: 700; }}
+    pre {{ background: #f5f5f5; border: 1px solid #ddd; max-height: 28rem; overflow: auto;
+           padding: .85rem; white-space: pre; }}
+    table {{ border-collapse: collapse; margin: 1rem 0; width: 100%; }}
+    th, td {{ border: 1px solid #aaa; padding: .55rem; text-align: right; }}
+    th:first-child, td:first-child {{ text-align: left; }}
+    .result {{ border-left: 3px solid #161616; font-size: 1.2rem; padding: .6rem 1rem; }}
   </style>
 </head>
 <body>{body}</body>

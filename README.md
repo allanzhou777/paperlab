@@ -43,9 +43,16 @@ From a clean checkout, start the standard-library web server:
 uv run paperlab serve
 ```
 
-Open <http://127.0.0.1:8000>. Each paper has two paths:
+Open <http://127.0.0.1:8000>. The Transformer card starts with a short presentation path:
 
-- **Start Socratic quiz:** answer one question at a time, record confidence, retry a
+- **Open 128 → 256 prediction lab:** inspect the exact committed Python program, identify
+  what it measures, predict the storage multiplier before execution, run the two local
+  allocations, and compare the prediction with the measured result. The reviewed answer
+  and observed ratio remain hidden until the run.
+
+Every paper also has two longer paths:
+
+- **Start full Socratic quiz:** answer one question at a time, record confidence, retry a
   narrower objective check without seeing the answer, compare prose to a reviewed answer,
   and inspect a strict evidence map.
 - **Run reviewed replay:** execute the fixed known-state presentation path and bounded

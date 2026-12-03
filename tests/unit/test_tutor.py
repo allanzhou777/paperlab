@@ -4,7 +4,9 @@ from paperlab.tutor import (
     continue_tutor,
     current_question,
     load_tutor,
+    run_prediction,
     skill_map,
+    start_prediction_lab,
     start_tutor,
     submit_answer,
     submit_assessment,
@@ -86,6 +88,12 @@ def test_tutor_can_complete_every_reviewed_question() -> None:
         if session["view"] == "feedback":
             continue_tutor(ROOT, SLUG, session_id)
             continue
+        if session["view"] == "experiment_ready":
+            run_prediction(ROOT, SLUG, session_id)
+            continue
+        if session["view"] == "experiment_result":
+            continue_tutor(ROOT, SLUG, session_id)
+            continue
 
         question = current_question(content, session)
         assert question is not None
@@ -101,3 +109,28 @@ def test_tutor_can_complete_every_reviewed_question() -> None:
 
     assert session["stage"] == "complete"
     assert len(session["responses"]) == len(content.questions)
+
+
+def test_prediction_lab_locks_answer_until_exact_code_runs() -> None:
+    session = start_prediction_lab(ROOT, SLUG)
+    session_id = session["session_id"]
+
+    assert session["question_order"] == ["storage-code-13", "storage-prediction-14"]
+    submit_answer(ROOT, SLUG, session_id, "B", 4)
+    continue_tutor(ROOT, SLUG, session_id)
+    _, session = submit_answer(ROOT, SLUG, session_id, "4", 5)
+
+    response = session["responses"][-1]
+    assert session["view"] == "experiment_ready"
+    assert response["revealed"] is False
+    assert "reviewed_answer" not in response
+
+    _, session = run_prediction(ROOT, SLUG, session_id)
+    response = session["responses"][-1]
+    assert session["view"] == "experiment_result"
+    assert response["objective_passed"] is True
+    assert response["experiment"]["runs"] == [
+        {"tokens": 128, "entries": 16_384, "bytes": 65_536},
+        {"tokens": 256, "entries": 65_536, "bytes": 262_144},
+    ]
+    assert response["experiment"]["byte_ratio"] == 4.0

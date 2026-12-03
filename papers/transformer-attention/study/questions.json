@@ -154,6 +154,36 @@
       "required_ideas": ["first causal row changes", "future attention becomes nonzero"],
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.1 and 3.2.3", "locator": "Decoder masking description"},
       "check": {"mode": "ungraded"}
+    },
+    {
+      "id": "storage-code-13",
+      "phase": "prediction",
+      "objective": "Identify the bounded quantity measured by executable code.",
+      "prompt": "What does the displayed program measure?",
+      "answer_type": "multiple_choice",
+      "choices": {
+        "A": "End-to-end Transformer inference latency.",
+        "B": "Storage for one dense FP32 attention-score matrix at each token length.",
+        "C": "KV-cache storage during autoregressive decoding.",
+        "D": "Training memory including parameters, activations, and gradients."
+      },
+      "reviewed_answer": "B. The program allocates one float32 entry for every query-key pair, so it isolates an n by n attention-score buffer. It does not run a full Transformer.",
+      "why_it_matters": "A valid prediction starts by naming exactly what the experiment measures and what it leaves out.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1: self-attention complexity"},
+      "check": {"mode": "exact", "expected": "B"},
+      "lab": {"id": "attention-score-storage", "step": "understand_code"}
+    },
+    {
+      "id": "storage-prediction-14",
+      "phase": "prediction",
+      "objective": "Predict the storage consequence of doubling sequence length before execution.",
+      "prompt": "The first run allocates a 128-token attention-score matrix and the second allocates a 256-token matrix. How many times as many bytes will the second allocation require? Enter only the numeric multiplier.",
+      "answer_type": "prediction",
+      "reviewed_answer": "4 times. A dense score matrix has n squared entries, so doubling n multiplies both its entry count and its FP32 byte count by 2 squared = 4.",
+      "why_it_matters": "The experiment turns the paper's quadratic self-attention term into a falsifiable, locally measured consequence.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1: self-attention O(n squared d)"},
+      "check": {"mode": "numeric_tolerance", "expected": 4.0, "tolerance": 0.0},
+      "lab": {"id": "attention-score-storage", "step": "predict"}
     }
   ]
 }

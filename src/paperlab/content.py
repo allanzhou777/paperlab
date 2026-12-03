@@ -22,6 +22,7 @@ class Question:
     source: dict
     check: dict
     choices: dict[str, str] | None = None
+    lab: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -58,8 +59,9 @@ def load_study_content(project_root: Path, slug: str) -> StudyContent:
         raise PaperLabError("CONTENT_INVALID", "version 1 requires 12-15 reviewed questions")
     if len({question.id for question in questions}) != len(questions):
         raise PaperLabError("CONTENT_INVALID", "question IDs must be unique")
-    if sum(question.answer_type == "prediction" for question in questions) != 1:
-        raise PaperLabError("CONTENT_INVALID", "question pack must contain exactly one prediction")
+    prediction_count = sum(question.answer_type == "prediction" for question in questions)
+    if prediction_count not in {1, 2}:
+        raise PaperLabError("CONTENT_INVALID", "question pack must contain one or two predictions")
     return StudyContent(
         paper_id=paper["id"],
         source_version=paper["source_version"],
@@ -136,6 +138,16 @@ def _question(item: object) -> Question:
         raise PaperLabError(
             "CONTENT_INVALID", f"multiple-choice question {item['id']} has no choices"
         )
+    lab = item.get("lab")
+    if lab is not None:
+        if (
+            not isinstance(lab, dict)
+            or lab.get("id") != "attention-score-storage"
+            or lab.get("step") not in {"understand_code", "predict"}
+        ):
+            raise PaperLabError("CONTENT_INVALID", f"invalid prediction lab for {item['id']}")
+        if lab["step"] == "predict" and item["answer_type"] != "prediction":
+            raise PaperLabError("CONTENT_INVALID", "prediction lab step must use prediction type")
     return Question(
         id=item["id"],
         phase=item["phase"],
@@ -147,6 +159,7 @@ def _question(item: object) -> Question:
         source=item["source"],
         check=check,
         choices=choices,
+        lab=lab,
     )
 
 

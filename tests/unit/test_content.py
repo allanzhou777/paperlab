@@ -9,8 +9,8 @@ def test_transformer_question_pack_is_reviewed_and_complete() -> None:
     content = load_study_content(ROOT, "transformer-attention")
 
     assert content.paper_id == "vaswani-2017-transformer"
-    assert len(content.questions) == 13
-    assert sum(question.answer_type == "prediction" for question in content.questions) == 1
+    assert len(content.questions) == 15
+    assert sum(question.answer_type == "prediction" for question in content.questions) == 2
     assert all(
         question.source["url"].startswith("https://arxiv.org/") for question in content.questions
     )
@@ -28,3 +28,4 @@ def test_only_objective_questions_are_automatically_checked() -> None:
     assert check_objective(questions["oracle-07"], "not a number") is False
     assert check_objective(questions["motivation-01"], "free prose") is None
     assert check_objective(questions["prediction-13"], "a prediction") is None
+    assert check_objective(questions["storage-prediction-14"], "4") is True

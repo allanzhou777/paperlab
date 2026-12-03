@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .content import Question, StudyContent, check_objective, load_study_content
 from .errors import PaperLabError
+from .prediction import run_experiment
 
 MAX_ANSWER_CHARACTERS = 4_000
 VALID_ASSESSMENTS = {"incorrect", "partial", "correct"}
@@ -47,6 +48,35 @@ class TutorStore:
         self.save(session)
         return session
 
+    def create_prediction_lab(self, content: StudyContent, experiment_id: str) -> dict:
+        question_order = [
+            question.id
+            for question in content.questions
+            if question.lab and question.lab.get("id") == experiment_id
+        ]
+        if len(question_order) != 2:
+            raise PaperLabError(
+                "CONTENT_INVALID", "prediction lab requires one comprehension and one prediction"
+            )
+        now = _utc_now()
+        session = {
+            "schema_version": 1,
+            "session_id": uuid.uuid4().hex[:12],
+            "paper_slug": self.slug,
+            "paper_id": content.paper_id,
+            "source_version": content.source_version,
+            "stage": "prediction_lab",
+            "view": "question",
+            "question_order": question_order,
+            "diagnostic_count": 0,
+            "position": 0,
+            "responses": [],
+            "created_at": now,
+            "updated_at": now,
+        }
+        self.save(session)
+        return session
+
     def load(self, session_id: str) -> dict:
         path = self.path(session_id)
         try:
@@ -79,6 +109,11 @@ class TutorStore:
 def start_tutor(project_root: Path, slug: str) -> dict:
     content = load_study_content(project_root, slug)
     return TutorStore(project_root, slug).create(content)
+
+
+def start_prediction_lab(project_root: Path, slug: str) -> dict:
+    content = load_study_content(project_root, slug)
+    return TutorStore(project_root, slug).create_prediction_lab(content, "attention-score-storage")
 
 
 def load_tutor(project_root: Path, slug: str, session_id: str) -> tuple[StudyContent, dict]:
@@ -135,6 +170,10 @@ def submit_answer(
     response["attempts"].append(
         {"answer": answer.strip(), "confidence": confidence, "answered_at": _utc_now()}
     )
+    if question.lab and question.lab.get("step") == "predict":
+        session["view"] = "experiment_ready"
+        TutorStore(project_root, slug).save(session)
+        return content, session
     objective = check_objective(question, answer)
     if objective is False and len(response["attempts"]) == 1:
         session["view"] = "retry"
@@ -144,6 +183,28 @@ def submit_answer(
         response["reviewed_answer"] = question.reviewed_answer
         response["objective_passed"] = objective
         session["view"] = "assessment" if objective is None else "feedback"
+    TutorStore(project_root, slug).save(session)
+    return content, session
+
+
+def run_prediction(project_root: Path, slug: str, session_id: str) -> tuple[StudyContent, dict]:
+    content, session = load_tutor(project_root, slug, session_id)
+    if session.get("view") != "experiment_ready":
+        raise PaperLabError("TUTOR_STATE_INVALID", "prediction experiment is not ready")
+    question = current_question(content, session)
+    response = _current_response(session, question.id if question else "")
+    if question is None or not question.lab or question.lab.get("step") != "predict":
+        raise PaperLabError("TUTOR_STATE_INVALID", "current question has no experiment")
+    if response is None or not response.get("attempts"):
+        raise PaperLabError("TUTOR_STATE_INVALID", "prediction must be recorded before execution")
+
+    result = run_experiment(project_root, slug, question.lab["id"])
+    answer = response["attempts"][-1]["answer"]
+    response["experiment"] = result
+    response["objective_passed"] = check_objective(question, answer)
+    response["reviewed_answer"] = question.reviewed_answer
+    response["revealed"] = True
+    session["view"] = "experiment_result"
     TutorStore(project_root, slug).save(session)
     return content, session
 
@@ -172,9 +233,9 @@ def continue_tutor(project_root: Path, slug: str, session_id: str) -> tuple[Stud
     if session.get("view") == "diagnostic_map":
         session["stage"] = "learning"
         session["view"] = "question"
-    elif session.get("view") == "feedback":
+    elif session.get("view") in {"feedback", "experiment_result"}:
         session["position"] += 1
-        if session["position"] == session["diagnostic_count"]:
+        if session["diagnostic_count"] and session["position"] == session["diagnostic_count"]:
             session["view"] = "diagnostic_map"
         elif session["position"] >= len(session["question_order"]):
             session["stage"] = "complete"
