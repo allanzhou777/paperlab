@@ -1,0 +1,332 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab)
+>> /Border [ 0 0 0 ] /Rect [ 60 97 304.576 116.84 ] /Subtype /Link /Type /Annot
+>>
+endobj
+5 0 obj
+<<
+/Annots [ 4 0 R ] /Contents 32 0 R /MediaBox [ 0 0 960 540 ] /Parent 31 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/papers/transformer-attention/study/questions.json)
+>> /Border [ 0 0 0 ] /Rect [ 60 28.6 203.388 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+7 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/src/paperlab/tutor.py#L260)
+>> /Border [ 0 0 0 ] /Rect [ 233.412 28.6 316.116 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+8 0 obj
+<<
+/Annots [ 6 0 R 7 0 R ] /Contents 33 0 R /MediaBox [ 0 0 960 540 ] /Parent 31 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+9 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/tree/bd0490d)
+>> /Border [ 0 0 0 ] /Rect [ 60 28.6 143.352 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+10 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/tests/acceptance/test_transformer_attention_cli.py)
+>> /Border [ 0 0 0 ] /Rect [ 173.376 28.6 292.104 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+11 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/THIRD_PARTY.md)
+>> /Border [ 0 0 0 ] /Rect [ 322.128 28.6 456.864 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+12 0 obj
+<<
+/Annots [ 9 0 R 10 0 R 11 0 R ] /Contents 34 0 R /MediaBox [ 0 0 960 540 ] /Parent 31 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+13 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/docs/decisions/03-deterministic-socratic-tutor.md)
+>> /Border [ 0 0 0 ] /Rect [ 60 28.6 143.352 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+14 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/tests/unit/test_tutor.py)
+>> /Border [ 0 0 0 ] /Rect [ 173.376 28.6 230.064 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+15 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/tests/unit/test_web.py)
+>> /Border [ 0 0 0 ] /Rect [ 260.088 28.6 313.44 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+16 0 obj
+<<
+/Annots [ 13 0 R 14 0 R 15 0 R ] /Contents 35 0 R /MediaBox [ 0 0 960 540 ] /Parent 31 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+17 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/docs/decisions/01-asymmetric-attention-oracle.md)
+>> /Border [ 0 0 0 ] /Rect [ 60 28.6 155.376 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+18 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/tests/unit/test_oracle_discrimination.py)
+>> /Border [ 0 0 0 ] /Rect [ 185.4 28.6 321.432 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+19 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/tests/acceptance/test_attention_mutants.py)
+>> /Border [ 0 0 0 ] /Rect [ 351.456 28.6 484.86 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+20 0 obj
+<<
+/Annots [ 17 0 R 18 0 R 19 0 R ] /Contents 36 0 R /MediaBox [ 0 0 960 540 ] /Parent 31 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+21 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/papers/transformer-attention/lab/oracle/derivation.md)
+>> /Border [ 0 0 0 ] /Rect [ 60 28.6 144.036 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+22 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/reports/reference/valid.json)
+>> /Border [ 0 0 0 ] /Rect [ 174.06 28.6 240.084 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+23 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/reports/reference/missing-mask.json)
+>> /Border [ 0 0 0 ] /Rect [ 270.108 28.6 382.788 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+24 0 obj
+<<
+/Annots [ 21 0 R 22 0 R 23 0 R ] /Contents 37 0 R /MediaBox [ 0 0 960 540 ] /Parent 31 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+25 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/scripts/demo-check)
+>> /Border [ 0 0 0 ] /Rect [ 60 28.6 211.38 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+26 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/papers/transformer-attention/lab/attention_storage.py)
+>> /Border [ 0 0 0 ] /Rect [ 241.404 28.6 385.464 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+27 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/allanzhou777/paperlab/blob/49ece2433dfa853f387e4e49ec9b008cdc5896aa/LIMITATIONS.md)
+>> /Border [ 0 0 0 ] /Rect [ 415.488 28.6 509.508 43 ] /Subtype /Link /Type /Annot
+>>
+endobj
+28 0 obj
+<<
+/Annots [ 25 0 R 26 0 R 27 0 R ] /Contents 38 0 R /MediaBox [ 0 0 960 540 ] /Parent 31 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+29 0 obj
+<<
+/PageMode /UseNone /Pages 31 0 R /Type /Catalog
+>>
+endobj
+30 0 obj
+<<
+/Author (Allan Zhou) /CreationDate (D:20000101000000+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (PaperLab | Design and evidence) /Trapped /False
+>>
+endobj
+31 0 obj
+<<
+/Count 7 /Kids [ 5 0 R 8 0 R 12 0 R 16 0 R 20 0 R 24 0 R 28 0 R ] /Type /Pages
+>>
+endobj
+32 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 530
+>>
+stream
+GasJNbAPco'Sc@2MLQMTR*>N7//:]H=b,cP]88\-",WSg[KM#)c:gp.('m+04`c!'hu(LrS4o/[Ert4M=FV"r'(l`$1Q?^5%s>k$j2QF"@C>,29F>:C`FWEL,ro';UH'q5]=Wr7m^uS.?5XV;QkPJmYMg1pBl,->')kjeKnI)g`L4&#;r$%SMn$\5Wpi[pfSNEN.$RP\0!5XaTAqq;2KAU(of(BE)?(#sWtnTSB(`RNX30-NATMDtR.\!r<^RTZR(%/tY`R0Pkl(BP=?TE#qt&2'EW6@.$nu/U0#P?jn2.%_3XkshJ25M%p+=^ReBCkH*YXtp2;cGY]L(kAo+t`!fhRX7/?ZM"rt"l'G`4f"G/F_r9m:sp51jH<n-J.R/Y6A65If^7N_68*L'Q%ISiCT;+#?j>0-_^W1,9H!Mak->9\m?mc#?k,9_M.fcFJ'pnp#MGQDuLYr;4EN;1s<_;$FoS(SNr"D8OrGo@OKcF@],h>,cZ]]hplQ?.(0K_j5B$[#H6^@XJ96l5(<g`ME~>endstream
+endobj
+33 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 831
+>>
+stream
+Gatn$b>R(K'Sc@-MR,uZ#j^L&?IDT\@R1mHJDqu6+I7X*POeGG/K=hC0P#nt'0Ef#r9$-XEQW7jo\6`@5ARk._hec$Qc'V;<+",CHGZ[KjJjD)Q'n]VmJm(6`21`//>HH]j:*[o-5eP''r@)3AGSDA`#;WqP)@c!n6s1("iHjpXAmPt@?qWXkJXl`TcA7n.*CL+ON:d.Q]07hDBW0lYD$X9da0jGY:.><nO13H?opl`pFa7a?<FZ\lXEAQ[b`QO'/BN>l8u"!#&jP$HE/U?R+a&(H!(J3GkN\*o^l7S@ehD]4KCc:OD,!KDY2NTCHX$aTOH;,H8CG<?+6M=kEA[$"7=Y[mBhe=+nKWadFM`!CRVYS2RK:9Jss)]m`@qAjMU49LajcD1\!(+77C>!$?9)`E[JqW(duLe;5>B1H4*4kXppeS?@N;cM@@L;loa$[Q$^a-5F>1jY[#(ZmBm>[fc!Y-mI"]Ca$>WDAhd\2qi)(B2o.+?')BnD0ShgnAYr4s'Ze:47/<m!>8n/pI)F8):ItnES3>'&W7^GMPd-:jbFfpdOu>eYDF$%S?g!a5k8M8%MKZ^$H$/^?K<fe[H]?Keaj`S(oQIXZZNdc"T>&U>F*Wp+chY&U:,V^@"u4KeJG3ofYMe<\L1jtAljbFlj)&SY#^h[kVO*ZE)7qWW4$8:INo\""$h8lA'W,7r#YC]Dr`s]RZ+HprNp^5H_o_f[HX9OJ#1XePD1NHb;Le!R.hc,,,%^?1E3=R&?_l>T9&3QW.bUWj,ZL3FV%pLI*Zif/@m`0[/0X:lN`_f6!l*7Zb=XOH'S7nr58CA.:6Y^=e'NF~>endstream
+endobj
+34 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 1027
+>>
+stream
+Gatm995iiK&AJ$CbgG6Y\`,slF_hjGi$*r`d@ut6BSj1N8<cG=ERJ4O+_Aj_4;J26$SWlA3:lD3k!:0.Ml-Nc"8K9U0>CGY%&tmU5m10=n6<:CA\iCa!\%^#9*V;,[p.L,\6NU,M[Z,1mAEAW6tCuc*!f?TaUi;W8V%6\8&P3-4X,^N3%%TH%brC6+`[pCEX\2mM?+&%h&o*HUR$S9T^!(FMf'-6?tnpFQ@J@'J2M.4dfrXWJ]"kRo]UGh'3+uuodP@FT6OWAi@@M-2?A*r;_BcbKZOl3QAB$>g-Q3,C=)BPD8:6\X#k0N$Dt9s$I0J93I;PM1b/m%+AcH&6!07#M76`BYPUUE&G@#sL^,tHn!,cEo9#@QR&/7B7N^"JIagQuoN/7SO(!,KmimC,X%_]uI,\r!kXSJ+)^"S)_1_cn0>.W&d&i(?mh1qUVm&[D0S\Fi_*N"tg\PZn7@_K#Xn<B45N7ucNhP=qqX+dP"cGD&+/n.*.:9mbUT:g&@F,P9mW1k'&ul$bs%lb6D/`[6Ii)Z:DYr-2_)52S54EcnD8B?8[QEYqQHht&)l%Sb7oAS&bl?Um-;#@R'+'Cg%;/Q$S9:V"?r4--?r(NW6Kuh&W=S2^\`RsK2GTst9CW<fHT`>BcKpKim?E8Fr&>,P;b@4A5GeN91aTFAPY1:$,1"EAT%ab+MW>nbl!Ql)hG/q0OE_u+f1lIjkB928U]jOuQj1#c\R=b6L>LSPAf@ndKT[#J^+@>S=ijSX4HKD5J5)5a17N#\e[6H[Ggn;\'^Sg%[R]jbNOHf"SH\q;]dBrnq"?DB@-g71V`ejBXOYHBlVl*=\^IBB:DK24oj\h.9EMV#0a);us.>lEfJ8b(*K0q`[FdBD#^DjYBl)__.&:B9T*<Gs,TqMP*&)3s7i!bf@RMQCE'26AU$%:*>+pGD>hsUpRA>1.(K^_a$XCH:Dq"Q;He#e@jeH>@(i,8o1qJi8Xf8`$qAJ%+Nc14.mio?5TH$=(VP-\/.fj-(]hA?qF'/>Nqf!F.~>endstream
+endobj
+35 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 989
+>>
+stream
+Gatm9bAQ&g&A7ljp8A0I,>qJd*RhA!$D`FY.XG^&Q,Qq1OHc=6I92YM-&ip%5V0^8l/h>PB"6n5d_l$-d/n^@iURom/g.?J9-tgsKs1<0AVl4S"tWEb-kgRpD:Yc50@$^eLh-hrTt4?[^grh.1'/6ecQ#J11?/p;OScij(#L7'rehtd9#<mC/50TuJanO'`ACJD,b<?p7".Op14BCP9;'7gQ9\+%Vf![QJq^YEmjR[\g/'fJnkKo=.++`&Ff2@j`<XKa5^kG)ng?TH!JM\\#='J.;^&%Jc%u'4r"kK+nK&:iQq`B)jJN:2:#5OZ_2Jh,E4'`YKqLNnbZMC35bU4_Ah\Wn('o=g27c.O>r`&t=?%58Tll[7L-(9%QA?FQ8L^5SNgWEK*""@38Gj/F^2Ab,:-$#,f*[C\O)IoK3_IFYE*r<rL#-db04IL=UUp,sed-,"@KWcg[8H#t8:V3QKb1c.Z_!sMG%d*bWV`RWGFul`iTX:^6o%ct6'+mln+s:<M=(1;P8A5>RZUKjCTkiZLu&Z#6bc;VMbS>cH'u>np#"Mt_%o+fjf9,AQEXK(M0g:U9Ut/BVFETk7G[9=[U(o$BQQQ/G)+'Ykq@n&_DRA_Xt+N!$!(bM*OOPSO$p'JP?I3?08"EjWTL9mDSN&I`q5K3aS"rYNpHtZW!pd^TqH["&lAY2h.]s>14rej]7l\]7d!]#CXH>4rckiHfbRqb(RAZro9:/]N5KHMQ[VDY:,>G?RjH175"0Sa0Oes9;^,_0f0dlnA:'^NmKQ=o+cei]*nLYQ]b.B9r9Oi/:OAimaD'B&!8*Gee`5(L(B2/$rGI`i:#t-T`,?1llba5QmZiK0QR-f.R+cb5htX2B-e&?qprHF)Gc(88L+]Dfn"'9E%[MFqdfkq](7%&Fe<tU1b/nY:R70>54TkaKK#Z!qeW6WWkMt'>4f@b>qD[7o8\D9Rp7hMhCF7:M(/^]s,",o`T-T3B?Z'?P^]~>endstream
+endobj
+36 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 982
+>>
+stream
+Gatn$?#Q2d'Sc)J/'_^-[4X?a_!T]RRabV:7G;>7Jj[2&c*5=1If5998_PYR<[g<AahdbbkOJA@&E-'qGM*%F/`>c_!bG1ZJ9&N#G_!D87e2ci49q$^;4KGprU9'?%PR#:#SJ1E04Ai\Mh(:Fc$0XB%\I_aY2MBpQiirrrgD/*JU\HU,ibg*bp5o,6@mK#*@5r##AN>06&B]e3[8_V7>mn.h\JY%(/,6XE@X[nQ-mD*gX6oh6,5g(gjlQ`;E0c-%]pMkcU7X7MVh68qI"g4oi>0/&\\puOt:+u#<"'$!e%82P@RRG3-29^`PI5MMPYtuU=3<1)S4cf2mS.Fn5>d`%[?Ac2i902crA@_LX4Pb_=ahqE4OIn3$2ERX<jdoa75\\o25J6K6a4R+VETDAMiVB#8?BOgpWb0m>&thMMFi7o!pPe3SBU*;=MXu(*)2#*[sX@a<+CcWku92gKli(7=m*c0C9MHAdq(.aJp+]%G!(8.lL4^Q/$)e(uHl5"0HOU.ckAXR,)D,G,n$5NE,Zt2AXd5@Is:PZ@TF%Cq&0-Ps/j_GG8@1Gp/#bku2O&2gE9^HOnAY<l.HcK<Go8!?%>,C#Ma8Ord?NRHWJ-c$6Tg=h^CO82:&<V[+WC^E"Wq9=Z@))H-jE]TdP*QgtKtK9_EI*F]Y.W+35qJ/5ioq^UcN,s/)Sju$@rf;k/A/G`O29>DWJ.-YNP;&21d8n_T*;Sti"7TP:sO=N/RVX8>b2>VFcAs?\ara`WuZ@0>W!t-#@;`ZL0O+"!-2WRQq<J,1CI?E'D)&r^&MOl$9Y>$tHU$+4,=F:;7fueaY9MtStf1r3r&k38SQ4t(SaaRbG.:h574>JZ/%Y-"V\&CY=&.X`)/-Ks[C<,nm%uX^TmNkoZ8H-LhJd[+5!q/('TAb6Hs2Qiu[^^aFFW'>)DtW;eo4+0-Jga:FKsX#<3?\?@cMptWA9gjXQJlBEN%^>qS&=S7A'#OL~>endstream
+endobj
+37 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 931
+>>
+stream
+GauHJbAQ&g&A7ljp?2\d_j;q>Qi[R4+@TL&aISVGS#ma76ml]`^.V),)aB"c0kpff9W^91X!)[);#IWgS!<sq;n0DM^c8,M0M*OcpMc=V8.tMb-9r247D`L3^R:._n8L.V&4m4gJc&tFJOg\0.=d6DklNS/-4GP1fa%KrZ(?N]-Nm9ZH/LNQZ&BM2-4hTB&HQA&QU-LF_cdX1J[@hngb4S],nErK0MWDgl:,E?JP<[l@9V#Sg:"E>*+r<S/tg_]Nt7>$L\/I,r.a+\PUIhu9o2A4ETnclS9g%(S0Wr;:70,@F5eB;opj6i/lp]V%:jUle.(suNG_gW.8Ao-aIBb/VE*L85dRIUcaBlY#Q?^lSsdS^R2J\J_*V3Z1;mN*7\i'oV%JRZ3i-'aqC5/^rS*T)R[;4/[Ed><4<$@h35@&"_Nq6:@5H!lMiZSc78tHK;s52=dDV)M"!LN*M*[hb,i<Z44@'199MUcpM:fm7=>,;^.?ngR/rPg-m8Y.NT8\tT,N$-b:$0[dpcIO6gmDHGX_F@20]P`HDTkW"b\ZEb4cjc@!I>l^Ht.ki#>k;J#=S4Q%+u]>LJ/MoM6q?fKA^>,(2l5LJh>8@L(=+>It7bJ]E`91#[abW*_pbWMhb%/QFt,5#@*opZTbTS#P`qq^O?;=l_.VED/a)F__sJ5(tLFaKc5'N].j!8E-m"W5?+d&@t^J1VUbf/%:ETKZ*#U]7:G>gSN$5A0q#l3ftq[Ve?EcSWLhh\\mOs>0Gol$\#AK@JSg#GI$HR7NS\@7gm._I\(HkX/IGbqH9&tT5suYF8"GpuTl(+9.dOLV;T+D!P-Fg]6-6PY44I<Ip_,Od>uRsZB1K95@t5,Aj43iYN/*aLe:jH9R9R7D0E/Lta"I60\&I!sph3=sVKPWZ!mRXI&b7q&:]=N;7XkCSbCSR~>endstream
+endobj
+38 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 1076
+>>
+stream
+Gatm99lK&M&A@sBbgF&$\KXIFdP2+d5QMZq&Hf`=6;&Pm]@9>A.ZXDl4/?G5P>/Jk+;SA=e<':a^%pTJd)4mfeH1-T_P^TJ>emcK/t%C[#(GA\=IG(@QGCWe8P9)Ns)u0@io+pK5UI/K#gLCY!_aqd+]Dc_r1"5<7[>#l$$%eK=RZV_GaG;/OG&7p=d$se"61gjb%N(+GnI2&LjVZt0YW9Y9;"_`Q9\(T[l1Jgl_$B8"%%.GlDk#/?L<\pLC^Wf!o&bZY!;/rNZgu]]O2:R;$\%K3.mT-H3lpDC]ZoHPlZP/itd3U;Zka5g-LY>N><PE!@uu>XC6khor*6'T^T\(ar&L]0R<u(X,3LL\$_,+(f[q2qmR,g?@%\"i#V\l*3#/R([!ba<T@3b)&'uC7M3$EH/,,"Id_&/1Y*ZDj99O)r02Xm-.h]ST&A#hRO']WQ<O\Z7,)u]%)%l;eD;CXo_&?$8QPiC6_g90?MaAHE<bACkBj9'7&AV^k-HCcj$B50YA38?OoqDtc6;!"V.)?,,RD8)C`9YhDF`-u>Lba/,//h0)=:3c]_MhVoud"Z=ssF*hO[9hLJcMX%L6R1a/eI"11Ru]D.,7"T#tq;<p=N%hr4jTn#l(A3Z!$&kb-0,gn?r=ZhkW"<So[&'WI1=-dc!iDd1#T_5Jtak(m)[qDJj(RV&Cd,:=X'(u.B3:EHYqcdp-c1c<CQs1&hIXN1m4j?g8,5r[Pu`hN]+l![PU)U;It15Jie87uR>h:4KHo]4l!?Acm_;K?)?-^@h4L@s7sWKrDM$>QL7pPk>\0%]IQg8$.Mgn@+KAWZ8K"?08?e=K:0lJ#A:?fFi<1e,MPBOWF/ntRZX8o%P4_,DL`3Yg1J8%[^sM1QJu27#PqlPf2/mdHojX%Du%^M9&2$F_t/D8%6,RP]$2d%nd_#H-6K9U81XphKt"co@CBj*CF$LdaQ2Xb]h]BA@8;"Ns$,fH8L=X00b@*QYc:jdWp#&g1B)qW[i4Y-7`6T,LWNcK^Lli;1i%pth&!D#]3b!M`6HF4Iprrls^-^BS+DVC\Rp6LKZqAcBs9YkT"Ajtq)~>endstream
+endobj
+xref
+0 39
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000498 00000 n 
+0000000711 00000 n 
+0000000982 00000 n 
+0000001235 00000 n 
+0000001454 00000 n 
+0000001642 00000 n 
+0000001920 00000 n 
+0000002162 00000 n 
+0000002390 00000 n 
+0000002662 00000 n 
+0000002914 00000 n 
+0000003163 00000 n 
+0000003392 00000 n 
+0000003663 00000 n 
+0000003929 00000 n 
+0000004198 00000 n 
+0000004427 00000 n 
+0000004703 00000 n 
+0000004958 00000 n 
+0000005221 00000 n 
+0000005450 00000 n 
+0000005690 00000 n 
+0000005971 00000 n 
+0000006213 00000 n 
+0000006442 00000 n 
+0000006512 00000 n 
+0000006797 00000 n 
+0000006898 00000 n 
+0000007519 00000 n 
+0000008441 00000 n 
+0000009560 00000 n 
+0000010640 00000 n 
+0000011713 00000 n 
+0000012735 00000 n 
+trailer
+<<
+/ID 
+[<ee06bedd42328eab0b5063e5a1470167><ee06bedd42328eab0b5063e5a1470167>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 30 0 R
+/Root 29 0 R
+/Size 39
+>>
+startxref
+13903
+%%EOF
