@@ -102,6 +102,10 @@ def test_formula_question_renders_math_latex_and_exact_paper_citation() -> None:
     assert "https://arxiv.org/pdf/1706.03762#page=4" in page
     assert "LaTeX source" in page
     assert "\\operatorname{Attention}" in page
+    assert "Explain Equation (1) in order" in page
+    assert '<textarea id="answer"' in page
+    assert 'type="radio" name="answer"' not in page
+    assert "Use those weights to sum the value vectors" not in page
 
 
 def test_tutor_wrong_objective_answer_shows_probe_not_answer() -> None:

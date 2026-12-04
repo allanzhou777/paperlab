@@ -27,7 +27,7 @@ def test_tutor_starts_with_three_cross_skill_diagnostic_questions() -> None:
     assert loaded["diagnostic_count"] == 3
     assert loaded["question_order"][:3] == [
         "architecture-02",
-        "equation-04",
+        "multihead-width-16",
         "scaling-05",
     ]
     assert current_question(content, loaded).id == "architecture-02"
@@ -57,7 +57,7 @@ def test_tutor_stops_after_diagnostic_and_shows_strict_progress_map() -> None:
     submit_answer(ROOT, SLUG, session_id, "Sequential hidden states limit parallel work.", 4)
     submit_answer(ROOT, SLUG, session_id, "B", 4)
     continue_tutor(ROOT, SLUG, session_id)
-    submit_answer(ROOT, SLUG, session_id, "C", 5)
+    submit_answer(ROOT, SLUG, session_id, "512", 5)
     continue_tutor(ROOT, SLUG, session_id)
     submit_answer(ROOT, SLUG, session_id, "8", 5)
     content, session = continue_tutor(ROOT, SLUG, session_id)

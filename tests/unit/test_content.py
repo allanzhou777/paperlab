@@ -18,6 +18,7 @@ def test_transformer_question_pack_is_reviewed_and_complete() -> None:
     assert len(formula_questions) >= 18
     assert all(question.formula["page"] >= 3 for question in formula_questions)
     assert all(question.formula["reference"] for question in formula_questions)
+    assert all(question.choices is None for question in formula_questions if question.lab is None)
 
 
 def test_only_objective_questions_are_automatically_checked() -> None:

@@ -42,14 +42,13 @@
       "id": "equation-04",
       "phase": "mechanism",
       "objective": "Trace Equation 1 in the correct order.",
-      "prompt": "Which operation order implements Equation 1?",
-      "answer_type": "multiple_choice",
-      "choices": {"A": "softmax(V) K Q^T", "B": "Q (softmax(K^T V))", "C": "softmax(Q K^T / sqrt(d_k)) V", "D": "softmax(Q^T K) / V"},
-      "reviewed_answer": "C. Compute query-key dot products, scale them, normalize each query row, then combine values.",
+      "prompt": "Explain Equation (1) in order. What does each step do, from comparing queries and keys to producing the output?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "Compute query-key dot products, divide by the square root of the key dimension, and apply softmax across keys for each query. Use those weights to sum the value vectors.",
       "why_it_matters": "Every committed domain mutant changes one part of this order or its masking boundary.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1"},
       "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1)"},
-      "check": {"mode": "exact", "expected": "C"}
+      "check": {"mode": "self_review"}
     },
     {
       "id": "scaling-05",
@@ -92,14 +91,13 @@
       "id": "masking-08",
       "phase": "mechanism",
       "objective": "Place the causal mask at the correct boundary.",
-      "prompt": "When must illegal future-position scores be masked?",
-      "answer_type": "multiple_choice",
-      "choices": {"A": "Before softmax, by making illegal logits negative infinity.", "B": "After multiplying by V.", "C": "After softmax, without renormalizing.", "D": "Only after the decoder predicts every token."},
-      "reviewed_answer": "A. Masking logits before softmax gives illegal positions zero probability while the allowed positions still sum to one.",
+      "prompt": "Explain why the causal mask is applied before softmax. What would happen if you zeroed the future weights after softmax without renormalizing?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "Masking before softmax excludes future logits from the normalization denominator. Zeroing their weights afterward leaves the allowed weights summing to less than one when the future positions originally received positive weight.",
       "why_it_matters": "Masking after softmax changes normalization; omitting the mask leaks future outputs.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.3", "locator": "Final bullet"},
       "formula": {"id": "masked_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}+M\\right)V,\\quad M_{ij}=-\\infty\\text{ for illegal connections}", "page": 5, "reference": "Section 3.2.3 masking rule applied to Equation (1)"},
-      "check": {"mode": "exact", "expected": "A"}
+      "check": {"mode": "self_review"}
     },
     {
       "id": "multihead-09",
@@ -198,14 +196,13 @@
       "phase": "architecture",
       "difficulty": "core",
       "objective": "Trace the residual and normalization boundary.",
-      "prompt": "Which expression describes the output of each encoder or decoder sub-layer in the original Transformer?",
-      "answer_type": "multiple_choice",
-      "choices": {"A": "Sublayer(LayerNorm(x))", "B": "LayerNorm(x + Sublayer(x))", "C": "x + LayerNorm(x)", "D": "LayerNorm(Sublayer(x)) without a residual"},
-      "reviewed_answer": "B. The original post-norm Transformer applies the sub-layer, adds its input through a residual connection, and then applies layer normalization.",
+      "prompt": "Explain where the residual connection and layer normalization happen in this expression. What would change if normalization moved to the sub-layer input?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "The original Transformer computes the sub-layer output, adds the original input, and normalizes the sum. In a pre-norm block, the sub-layer receives normalized input and its output is added to the original residual stream.",
       "why_it_matters": "This prevents confusing the original post-norm architecture with later pre-norm variants.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.1", "locator": "Encoder and Decoder Stacks"},
       "formula": {"id": "residual_layer_norm", "latex": "\\operatorname{LayerNorm}(x+\\operatorname{Sublayer}(x))", "page": 3, "reference": "unnumbered sub-layer equation"},
-      "check": {"mode": "exact", "expected": "B"}
+      "check": {"mode": "self_review"}
     },
     {
       "id": "multihead-width-16",
@@ -238,14 +235,13 @@
       "phase": "mechanism",
       "difficulty": "stretch",
       "objective": "Identify the normalization axis from the semantics.",
-      "prompt": "For batched QK^T scores, which dimension must softmax normalize so every query forms a distribution over keys?",
-      "answer_type": "multiple_choice",
-      "choices": {"A": "Across query rows for each key", "B": "Across key columns within each query row", "C": "Across the batch dimension", "D": "Across value-vector features after multiplying by V"},
-      "reviewed_answer": "B. Each query row is normalized across its candidate keys, producing weights that sum to one for that query.",
+      "prompt": "For a score matrix with one row per query and one column per key, explain which axis softmax normalizes and what would go wrong if you used the other axis.",
+      "answer_type": "recall_short",
+      "reviewed_answer": "Normalize across key columns within each query row. Normalizing across queries instead would make each column sum to one and generally leave a query's weights across keys unnormalized.",
       "why_it_matters": "A softmax on the wrong axis can produce plausible numbers while implementing the wrong operation.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1 and Figure 2"},
       "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1)"},
-      "check": {"mode": "exact", "expected": "B"}
+      "check": {"mode": "self_review"}
     },
     {
       "id": "ffn-parameters-19",
@@ -291,14 +287,13 @@
       "phase": "mechanism",
       "difficulty": "core",
       "objective": "Interpret both branches of the learning-rate schedule.",
-      "prompt": "Which description matches the paper's learning-rate schedule around warmup_steps?",
-      "answer_type": "multiple_choice",
-      "choices": {"A": "Constant during warmup, then exponential decay", "B": "Linear increase during warmup, then inverse-square-root decay", "C": "Inverse-square-root decay from the first step", "D": "Linear increase for the entire training run"},
-      "reviewed_answer": "B. The minimum selects a term linear in step number during warmup and a step_num^(-1/2) term afterward.",
+      "prompt": "Explain which term inside the minimum controls the learning rate before and after warmup, and why the terms switch at the warmup step.",
+      "answer_type": "recall_short",
+      "reviewed_answer": "Before warmup ends, the term proportional to the step number is smaller. Both terms equal warmup_steps^(-1/2) at the warmup step. Afterward the inverse-square-root term is smaller.",
       "why_it_matters": "Reading the piecewise behavior from the compact formula is a reusable optimization skill.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "5.3", "locator": "Equation 3"},
       "formula": {"id": "learning_rate", "latex": "lrate=d_{model}^{-0.5}\\min(step\\_num^{-0.5},step\\_num\\cdot warmup\\_steps^{-1.5})", "page": 7, "reference": "Equation (3)"},
-      "check": {"mode": "exact", "expected": "B"}
+      "check": {"mode": "self_review"}
     },
     {
       "id": "complexity-crossover-23",
@@ -318,14 +313,13 @@
       "phase": "evidence",
       "difficulty": "core",
       "objective": "Compare long-range signal path length.",
-      "prompt": "According to Table 1, what is the maximum path length between positions for unrestricted self-attention versus a recurrent layer?",
-      "answer_type": "multiple_choice",
-      "choices": {"A": "O(1) versus O(n)", "B": "O(n) versus O(1)", "C": "O(log n) for both", "D": "O(n squared) for both"},
-      "reviewed_answer": "A. Unrestricted self-attention connects any two positions in one layer, while recurrence requires a path that grows linearly with sequence length.",
+      "prompt": "Explain why the maximum path length is constant for unrestricted self-attention and grows with sequence length for recurrence. What does one step in each path represent?",
+      "answer_type": "recall_short",
+      "reviewed_answer": "In unrestricted self-attention a position can read another position directly in one attention layer. Recurrence passes information through successive hidden states, so a path can cross a number of transitions proportional to the sequence length.",
       "why_it_matters": "Short paths are a separate motivation from parallelism and arithmetic complexity.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1 and following discussion"},
       "formula": {"id": "path_length", "latex": "L_{attn}=O(1),\\quad L_{rnn}=O(n)", "page": 6, "reference": "Table 1: maximum path length"},
-      "check": {"mode": "exact", "expected": "A"}
+      "check": {"mode": "self_review"}
     }
   ]
 }
