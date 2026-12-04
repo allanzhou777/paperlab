@@ -24,6 +24,7 @@ def test_index_lists_pack_and_demo_action() -> None:
     assert 'action="/tutor/transformer-attention/start"' in page
     assert "Start varied Socratic quiz" in page
     assert "Open 128 → 256 prediction lab" in page
+    assert 'action="/tutor/transformer-attention/masking/start"' in page
     assert "No network or model is used" in page
 
 
@@ -84,7 +85,7 @@ def test_tutor_renders_one_question_without_revealing_answer() -> None:
     assert f'action="/tutor/{paper.slug}/{created["session_id"]}/answer"' in page
     assert "Reviewed answer" not in page
     assert "Evidence map" in page
-    assert "selected from 25-question bank" in page
+    assert "selected from 27-question bank" in page
 
 
 def test_formula_question_renders_math_latex_and_exact_paper_citation() -> None:
@@ -145,6 +146,36 @@ def test_prediction_lab_shows_exact_code_but_hides_result_until_run() -> None:
     assert "Observed byte ratio: 4.00×" in result
     assert "262,144" in result
     assert "Executed source" in result
+
+
+def test_causal_mask_lab_runs_both_cases_after_prediction(tmp_path: Path) -> None:
+    slug = "transformer-attention"
+    shutil.copytree(ROOT / "papers" / slug, tmp_path / "papers" / slug)
+    paper = list_papers(tmp_path)[0]
+    session = start_prediction_lab(tmp_path, slug, experiment_id="two-token-mask")
+    session_id = session["session_id"]
+    content, session = load_tutor(tmp_path, slug, session_id)
+    question_page = render_tutor(paper, content, session, tmp_path)
+    assert "What changes between the two runs?" in question_page
+    assert "two_token_mask.py" in question_page
+
+    submit_answer(tmp_path, slug, session_id, "B", 5)
+    content, session = continue_tutor(tmp_path, slug, session_id)
+    assert "What number will token 1 output" in render_tutor(paper, content, session, tmp_path)
+
+    content, session = submit_answer(tmp_path, slug, session_id, "6", 5)
+    locked_page = render_tutor(paper, content, session, tmp_path)
+    assert "Run with and without the mask" in locked_page
+    assert "Reviewed answer" not in locked_page
+    assert "Observed token 1 output" not in locked_page
+
+    content, session = run_prediction(tmp_path, slug, session_id)
+    result_page = render_tutor(paper, content, session, tmp_path)
+    assert "Prediction differed from the result" in result_page
+    assert "<td>Mask off</td><td>0.5</td><td>0.5</td><td>6</td>" in result_page
+    assert "<td>Mask on</td><td>1</td><td>0</td><td>2</td>" in result_page
+    _, session = continue_tutor(tmp_path, slug, session_id)
+    assert session["view"] == "complete"
 
 
 def _fake_demo(project_root: Path, slug: str) -> int:

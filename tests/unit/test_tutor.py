@@ -183,4 +183,4 @@ def test_new_web_quiz_rotates_away_from_seen_diagnostic(tmp_path: Path) -> None:
     assert first_question == "architecture-02"
     assert second["question_order"][0] == "motivation-01"
     assert len(second["question_order"]) == 12
-    assert second["question_bank_size"] == 25
+    assert second["question_bank_size"] == 27

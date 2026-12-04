@@ -87,10 +87,16 @@ def create_server(project_root: Path, host: str, port: int) -> HTTPServer:
                 len(parts) == 4
                 and parts[0] == "tutor"
                 and parts[1] == "transformer-attention"
-                and parts[2:] == ["prediction", "start"]
+                and parts[2] in {"prediction", "masking"}
+                and parts[3] == "start"
             ):
                 try:
-                    session = start_prediction_lab(project_root, parts[1], surface="web")
+                    experiment_id = (
+                        "two-token-mask" if parts[2] == "masking" else "attention-score-storage"
+                    )
+                    session = start_prediction_lab(
+                        project_root, parts[1], experiment_id=experiment_id, surface="web"
+                    )
                 except PaperLabError as error:
                     self._paperlab_error(error)
                     return
@@ -225,6 +231,9 @@ def render_index(papers: tuple[PaperSummary, ...], project_root: Path | None = N
                 '<form class="inline" method="post" '
                 'action="/tutor/transformer-attention/prediction/start">'
                 '<button type="submit">Open 128 → 256 prediction lab</button></form>'
+                '<form class="inline" method="post" '
+                'action="/tutor/transformer-attention/masking/start">'
+                '<button type="submit">Open causal masking prediction lab</button></form>'
             )
         cards.append(
             "".join(
@@ -417,38 +426,64 @@ def _render_experiment_ready(
     project_root: Path | None,
 ) -> str:
     response = _required_response(session, question.id)
+    is_storage = question.lab["id"] == "attention-score-storage"
+    run_label = (
+        "Run 128 and 256 token allocations" if is_storage else "Run with and without the mask"
+    )
+    unit = "×" if is_storage else ""
     return (
         '<section class="panel"><p class="eyebrow">Prediction locked</p>'
-        "<h2>Your answer is recorded. Run the two allocations to reveal the result.</h2>"
-        f"<p><strong>Your prediction:</strong> {html.escape(response['attempts'][-1]['answer'])}×</p>"
-        '<p class="note">No reviewed answer or observed ratio is shown before execution.</p>'
+        "<h2>Your answer is recorded. Run the experiment to reveal the result.</h2>"
+        f"<p><strong>Your prediction:</strong> {html.escape(response['attempts'][-1]['answer'])}{unit}</p>"
         + _render_experiment_code(project_root, slug, question)
         + f'<form method="post" action="{base}/run-experiment">'
-        '<button type="submit">Run 128 and 256 token allocations</button></form></section>'
+        f'<button type="submit">{run_label}</button></form></section>'
     )
 
 
 def _render_experiment_result(base: str, question: Question, session: dict) -> str:
     response = _required_response(session, question.id)
     result = response["experiment"]
-    rows = "".join(
-        f"<tr><td>{run['tokens']}</td><td>{run['entries']:,}</td><td>{run['bytes']:,}</td></tr>"
-        for run in result["runs"]
+    if result["experiment"] == "two-token-mask":
+        heading = "Observed token 1 output"
+        headers = "<th>Run</th><th>Weight on token 1</th><th>Weight on token 2</th><th>Output</th>"
+        rows = "".join(
+            f"<tr><td>{label}</td><td>{row['weights'][0]:g}</td>"
+            f"<td>{row['weights'][1]:g}</td><td>{row['output']:g}</td></tr>"
+            for label, row in (
+                ("Mask off", result["without_mask"]),
+                ("Mask on", result["with_mask"]),
+            )
+        )
+        summary = ""
+        boundary = "This measures one attention row for two tokens with equal scores."
+        unit = ""
+    else:
+        heading = "Observed allocation result"
+        headers = "<th>Tokens</th><th>FP32 entries</th><th>Bytes</th>"
+        rows = "".join(
+            f"<tr><td>{run['tokens']}</td><td>{run['entries']:,}</td><td>{run['bytes']:,}</td></tr>"
+            for run in result["runs"]
+        )
+        summary = f'<p class="result"><strong>Observed byte ratio: {result["byte_ratio"]:.2f}×</strong></p>'
+        boundary = "This measures one dense FP32 score buffer, excluding the rest of the model."
+        unit = "×"
+    outcome = (
+        "Prediction matched the result"
+        if response["objective_passed"]
+        else "Prediction differed from the result"
     )
-    outcome = _response_outcome(response)
     return (
         f'<section class="panel"><p class="eyebrow">{html.escape(outcome)}</p>'
-        "<h2>Observed allocation result</h2>"
-        "<table><thead><tr><th>Tokens</th><th>FP32 entries</th><th>Bytes</th></tr></thead>"
-        f"<tbody>{rows}</tbody></table>"
-        f'<p class="result"><strong>Observed byte ratio: {result["byte_ratio"]:.2f}×</strong></p>'
+        f"<h2>{heading}</h2>"
+        f"<table><thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table>"
+        f"{summary}"
         '<ul class="transcript">'
-        f"<li><strong>Your prediction:</strong> {html.escape(response['attempts'][-1]['answer'])}×</li>"
+        f"<li><strong>Your prediction:</strong> {html.escape(response['attempts'][-1]['answer'])}{unit}</li>"
         f"<li><strong>Reviewed answer:</strong> {html.escape(question.reviewed_answer)}</li>"
         f"<li><strong>Why it matters:</strong> {html.escape(question.why_it_matters)}</li>"
         "</ul>"
-        '<p class="note"><strong>Boundary:</strong> This measures one dense FP32 score buffer. '
-        "It does not establish total model memory, runtime, KV-cache cost, or paper-level accuracy.</p>"
+        f'<p class="note"><strong>Boundary:</strong> {boundary}</p>'
         f'<p class="meta">Executed source: {html.escape(result["source_path"])} · '
         f"SHA-256 {html.escape(result['source_sha256'][:12])}…</p>"
         f'<form method="post" action="{base}/continue"><button type="submit">Finish lab</button></form>'

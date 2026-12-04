@@ -43,12 +43,14 @@ From a clean checkout, start the standard-library web server:
 uv run paperlab serve
 ```
 
-Open <http://127.0.0.1:8000>. The Transformer card starts with a short presentation path:
+Open <http://127.0.0.1:8000>. The Transformer card offers two short prediction labs:
 
 - **Open 128 → 256 prediction lab:** inspect the exact committed Python program, identify
   what it measures, predict the storage multiplier before execution, run the two local
   allocations, and compare the prediction with the measured result. The reviewed answer
   and observed ratio remain hidden until the run.
+- **Open causal masking prediction lab:** inspect a two-token experiment, predict the first
+  token's output, then compare its attention weights and output with the mask on and off.
 
 Every paper also has two longer paths:
 

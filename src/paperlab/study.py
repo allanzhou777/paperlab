@@ -27,7 +27,7 @@ def run_study(
     if resume_id:
         session = store.load(resume_id)
     else:
-        selected = content.questions
+        selected = tuple(question for question in content.questions if question.lab is None)
         if replay and replay.get("question_ids"):
             requested = replay["question_ids"]
             if not isinstance(requested, list) or len(requested) != len(set(requested)):

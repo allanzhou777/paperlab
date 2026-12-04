@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .errors import PaperLabError
+from .prediction import EXPERIMENTS
 
 ANSWER_TYPES = {"recall_short", "multiple_choice", "numeric", "prediction"}
 CHECK_MODES = {"self_review", "exact", "numeric_tolerance", "ungraded"}
@@ -68,14 +69,13 @@ def load_study_content(project_root: Path, slug: str) -> StudyContent:
     if payload.get("schema_version") != 1 or payload.get("paper_id") != paper.get("id"):
         raise PaperLabError("CONTENT_INVALID", "question pack identity does not match paper.toml")
 
-    questions = tuple(_question(item) for item in payload.get("questions", []))
+    questions = tuple(_question(item, slug) for item in payload.get("questions", []))
     if not 12 <= len(questions) <= 40:
         raise PaperLabError("CONTENT_INVALID", "version 1 requires 12-40 reviewed questions")
     if len({question.id for question in questions}) != len(questions):
         raise PaperLabError("CONTENT_INVALID", "question IDs must be unique")
-    prediction_count = sum(question.answer_type == "prediction" for question in questions)
-    if prediction_count not in {1, 2}:
-        raise PaperLabError("CONTENT_INVALID", "question pack must contain one or two predictions")
+    if sum(q.answer_type == "prediction" and q.lab is None for q in questions) != 1:
+        raise PaperLabError("CONTENT_INVALID", "question pack requires one replay prediction")
     return StudyContent(
         paper_id=paper["id"],
         source_version=paper["source_version"],
@@ -122,7 +122,7 @@ def load_replay(path: Path, slug: str) -> dict:
     return payload
 
 
-def _question(item: object) -> Question:
+def _question(item: object, slug: str) -> Question:
     if not isinstance(item, dict):
         raise PaperLabError("CONTENT_INVALID", "every question must be an object")
     required = {
@@ -156,7 +156,8 @@ def _question(item: object) -> Question:
     if lab is not None:
         if (
             not isinstance(lab, dict)
-            or lab.get("id") != "attention-score-storage"
+            or not isinstance(lab.get("id"), str)
+            or (slug, lab["id"]) not in EXPERIMENTS
             or lab.get("step") not in {"understand_code", "predict"}
         ):
             raise PaperLabError("CONTENT_INVALID", f"invalid prediction lab for {item['id']}")

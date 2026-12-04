@@ -55,12 +55,12 @@ class TutorStore:
     def create_prediction_lab(
         self, content: StudyContent, experiment_id: str, *, surface: str = "api"
     ) -> dict:
-        question_order = [
-            question.id
+        lab_questions = [
+            question
             for question in content.questions
             if question.lab and question.lab.get("id") == experiment_id
         ]
-        if len(question_order) != 2:
+        if [question.lab["step"] for question in lab_questions] != ["understand_code", "predict"]:
             raise PaperLabError(
                 "CONTENT_INVALID", "prediction lab requires one comprehension and one prediction"
             )
@@ -75,7 +75,7 @@ class TutorStore:
             "mode": "prediction_lab",
             "stage": "prediction_lab",
             "view": "question",
-            "question_order": question_order,
+            "question_order": [question.id for question in lab_questions],
             "diagnostic_count": 0,
             "position": 0,
             "responses": [],
@@ -171,10 +171,16 @@ def start_tutor(project_root: Path, slug: str, *, surface: str = "api") -> dict:
     return TutorStore(project_root, slug).create(content, surface=surface)
 
 
-def start_prediction_lab(project_root: Path, slug: str, *, surface: str = "api") -> dict:
+def start_prediction_lab(
+    project_root: Path,
+    slug: str,
+    *,
+    experiment_id: str = "attention-score-storage",
+    surface: str = "api",
+) -> dict:
     content = load_study_content(project_root, slug)
     return TutorStore(project_root, slug).create_prediction_lab(
-        content, "attention-score-storage", surface=surface
+        content, experiment_id, surface=surface
     )
 
 

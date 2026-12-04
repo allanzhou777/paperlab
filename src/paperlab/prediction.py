@@ -10,7 +10,10 @@ from .errors import PaperLabError
 EXPERIMENTS = {
     ("transformer-attention", "attention-score-storage"): Path(
         "papers/transformer-attention/lab/attention_storage.py"
-    )
+    ),
+    ("transformer-attention", "two-token-mask"): Path(
+        "papers/transformer-attention/lab/two_token_mask.py"
+    ),
 }
 
 
@@ -70,6 +73,13 @@ def run_experiment(project_root: Path, slug: str, experiment_id: str) -> dict:
 def _validate_result(result: object, experiment_id: str) -> None:
     if not isinstance(result, dict) or result.get("experiment") != experiment_id:
         raise PaperLabError("EXPERIMENT_FAILED", "prediction experiment identity is invalid")
+    if experiment_id == "two-token-mask":
+        # Equal scores average the two values. Masking leaves only token 1's value.
+        if result.get("without_mask") != {"weights": [0.5, 0.5], "output": 6.0} or result.get(
+            "with_mask"
+        ) != {"weights": [1.0, 0.0], "output": 2.0}:
+            raise PaperLabError("EXPERIMENT_FAILED", "unexpected two-token attention result")
+        return
     runs = result.get("runs")
     if not isinstance(runs, list) or len(runs) != 2:
         raise PaperLabError("EXPERIMENT_FAILED", "prediction experiment returned invalid runs")

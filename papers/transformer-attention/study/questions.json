@@ -320,6 +320,33 @@
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1 and following discussion"},
       "formula": {"id": "path_length", "latex": "L_{attn}=O(1),\\quad L_{rnn}=O(n)", "page": 6, "reference": "Table 1: maximum path length"},
       "check": {"mode": "self_review"}
+    },
+    {
+      "id": "mask-code-25",
+      "phase": "prediction",
+      "difficulty": "intro",
+      "objective": "Identify the variable changed by the experiment.",
+      "prompt": "This program runs attention twice on the same two tokens. What changes between the two runs?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "The token values.", "B": "Whether the causal mask is enabled.", "C": "The number of tokens."},
+      "reviewed_answer": "The causal flag changes. Both runs use the same queries, keys, and values and report the first token's result.",
+      "why_it_matters": "Holding the inputs fixed isolates the effect of the mask.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.3", "locator": "Decoder self-attention, PDF page 5"},
+      "check": {"mode": "exact", "expected": "B"},
+      "lab": {"id": "two-token-mask", "step": "understand_code"}
+    },
+    {
+      "id": "mask-prediction-26",
+      "phase": "prediction",
+      "difficulty": "intro",
+      "objective": "Predict what a first token can read under causal masking.",
+      "prompt": "Token 1 has value 2 and token 2 has value 10. Both keys score equally, so without a mask token 1 averages the two values. What number will token 1 output with the causal mask on?",
+      "answer_type": "prediction",
+      "reviewed_answer": "2. Token 1 can read itself but cannot read token 2. Its attention weights become [1, 0], giving 1 × 2 + 0 × 10.",
+      "why_it_matters": "The mask prevents information from future positions from influencing earlier outputs.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.3", "locator": "Decoder self-attention, PDF page 5"},
+      "check": {"mode": "numeric_tolerance", "expected": 2, "tolerance": 0},
+      "lab": {"id": "two-token-mask", "step": "predict"}
     }
   ]
 }
