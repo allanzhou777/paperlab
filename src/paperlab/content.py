@@ -8,6 +8,18 @@ from .errors import PaperLabError
 
 ANSWER_TYPES = {"recall_short", "multiple_choice", "numeric", "prediction"}
 CHECK_MODES = {"self_review", "exact", "numeric_tolerance", "ungraded"}
+FORMULA_IDS = {
+    "scaled_attention",
+    "masked_attention",
+    "residual_layer_norm",
+    "multi_head",
+    "feed_forward",
+    "positional_sine",
+    "positional_cosine",
+    "learning_rate",
+    "complexity",
+    "path_length",
+}
 
 
 @dataclass(frozen=True)
@@ -23,6 +35,8 @@ class Question:
     check: dict
     choices: dict[str, str] | None = None
     lab: dict | None = None
+    formula: dict | None = None
+    difficulty: str = "core"
 
 
 @dataclass(frozen=True)
@@ -55,8 +69,8 @@ def load_study_content(project_root: Path, slug: str) -> StudyContent:
         raise PaperLabError("CONTENT_INVALID", "question pack identity does not match paper.toml")
 
     questions = tuple(_question(item) for item in payload.get("questions", []))
-    if not 12 <= len(questions) <= 15:
-        raise PaperLabError("CONTENT_INVALID", "version 1 requires 12-15 reviewed questions")
+    if not 12 <= len(questions) <= 40:
+        raise PaperLabError("CONTENT_INVALID", "version 1 requires 12-40 reviewed questions")
     if len({question.id for question in questions}) != len(questions):
         raise PaperLabError("CONTENT_INVALID", "question IDs must be unique")
     prediction_count = sum(question.answer_type == "prediction" for question in questions)
@@ -148,6 +162,18 @@ def _question(item: object) -> Question:
             raise PaperLabError("CONTENT_INVALID", f"invalid prediction lab for {item['id']}")
         if lab["step"] == "predict" and item["answer_type"] != "prediction":
             raise PaperLabError("CONTENT_INVALID", "prediction lab step must use prediction type")
+    formula = item.get("formula")
+    if formula is not None and (
+        not isinstance(formula, dict)
+        or formula.get("id") not in FORMULA_IDS
+        or not isinstance(formula.get("latex"), str)
+        or not isinstance(formula.get("page"), int)
+        or not isinstance(formula.get("reference"), str)
+    ):
+        raise PaperLabError("CONTENT_INVALID", f"invalid formula metadata for {item['id']}")
+    difficulty = item.get("difficulty", "core")
+    if difficulty not in {"intro", "core", "stretch"}:
+        raise PaperLabError("CONTENT_INVALID", f"invalid difficulty for {item['id']}")
     return Question(
         id=item["id"],
         phase=item["phase"],
@@ -160,6 +186,8 @@ def _question(item: object) -> Question:
         check=check,
         choices=choices,
         lab=lab,
+        formula=formula,
+        difficulty=difficulty,
     )
 
 

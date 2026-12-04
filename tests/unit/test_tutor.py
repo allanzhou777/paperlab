@@ -111,7 +111,8 @@ def test_tutor_can_complete_every_reviewed_question() -> None:
         raise AssertionError("tutor did not complete within its bounded transition count")
 
     assert session["stage"] == "complete"
-    assert len(session["responses"]) == len(content.questions)
+    assert len(session["responses"]) == len(session["question_order"]) == 12
+    assert len(session["question_order"]) < len(content.questions)
 
 
 def test_prediction_lab_locks_answer_until_exact_code_runs() -> None:
@@ -167,3 +168,19 @@ def test_web_answer_is_resumable_and_appended_to_history(tmp_path: Path) -> None
             "source_version": "arXiv:1706.03762v7",
         }
     ]
+
+
+def test_new_web_quiz_rotates_away_from_seen_diagnostic(tmp_path: Path) -> None:
+    pack = tmp_path / "papers" / SLUG
+    pack.parent.mkdir()
+    shutil.copytree(ROOT / "papers" / SLUG, pack)
+    first = start_tutor(tmp_path, SLUG, surface="web")
+    first_question = first["question_order"][0]
+    submit_answer(tmp_path, SLUG, first["session_id"], "B", 5)
+
+    second = start_tutor(tmp_path, SLUG, surface="web")
+
+    assert first_question == "architecture-02"
+    assert second["question_order"][0] == "motivation-01"
+    assert len(second["question_order"]) == 12
+    assert second["question_bank_size"] == 25

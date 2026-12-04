@@ -9,11 +9,15 @@ def test_transformer_question_pack_is_reviewed_and_complete() -> None:
     content = load_study_content(ROOT, "transformer-attention")
 
     assert content.paper_id == "vaswani-2017-transformer"
-    assert len(content.questions) == 15
+    assert len(content.questions) == 25
     assert sum(question.answer_type == "prediction" for question in content.questions) == 2
     assert all(
         question.source["url"].startswith("https://arxiv.org/") for question in content.questions
     )
+    formula_questions = [question for question in content.questions if question.formula]
+    assert len(formula_questions) >= 18
+    assert all(question.formula["page"] >= 3 for question in formula_questions)
+    assert all(question.formula["reference"] for question in formula_questions)
 
 
 def test_only_objective_questions_are_automatically_checked() -> None:

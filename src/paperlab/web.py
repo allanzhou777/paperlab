@@ -26,6 +26,19 @@ from .tutor import (
 
 MAX_FORM_BYTES = 8_192
 
+FORMULA_MATHML = {
+    "scaled_attention": """<math display="block" aria-label="Attention of Q K V equals softmax of Q K transpose over square root d k, times V"><mrow><mi mathvariant="normal">Attention</mi><mo>(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo>)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>)</mo><mi>V</mi></mrow></math>""",
+    "masked_attention": """<math display="block" aria-label="masked attention equals softmax of Q K transpose over square root d k plus mask M, times V"><mrow><mi mathvariant="normal">Attention</mi><mo>(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo>)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo>)</mo><mi>V</mi></mrow></math>""",
+    "residual_layer_norm": """<math display="block" aria-label="LayerNorm of x plus Sublayer of x"><mrow><mi mathvariant="normal">LayerNorm</mi><mo>(</mo><mi>x</mi><mo>+</mo><mi mathvariant="normal">Sublayer</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></mrow></math>""",
+    "multi_head": """<math display="block" aria-label="MultiHead equals concatenated heads times W O"><mrow><mi mathvariant="normal">MultiHead</mi><mo>(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo>)</mo><mo>=</mo><mi mathvariant="normal">Concat</mi><mo>(</mo><msub><mi>head</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>head</mi><mi>h</mi></msub><mo>)</mo><msup><mi>W</mi><mi>O</mi></msup></mrow></math>""",
+    "feed_forward": """<math display="block" aria-label="FFN of x equals max zero x W 1 plus b 1, times W 2 plus b 2"><mrow><mi mathvariant="normal">FFN</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi mathvariant="normal">max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo>)</mo><msub><mi>W</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow></math>""",
+    "positional_sine": """<math display="block" aria-label="P E position two i equals sine of position over ten thousand to the two i over d model"><mrow><msub><mi>PE</mi><mrow><mi>pos</mi><mo>,</mo><mn>2</mn><mi>i</mi></mrow></msub><mo>=</mo><mi mathvariant="normal">sin</mi><mo>(</mo><mfrac><mi>pos</mi><msup><mn>10000</mn><mfrac><mrow><mn>2</mn><mi>i</mi></mrow><msub><mi>d</mi><mi>model</mi></msub></mfrac></msup></mfrac><mo>)</mo></mrow></math>""",
+    "positional_cosine": """<math display="block" aria-label="P E position two i plus one equals cosine of position over ten thousand to the two i over d model"><mrow><msub><mi>PE</mi><mrow><mi>pos</mi><mo>,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi mathvariant="normal">cos</mi><mo>(</mo><mfrac><mi>pos</mi><msup><mn>10000</mn><mfrac><mrow><mn>2</mn><mi>i</mi></mrow><msub><mi>d</mi><mi>model</mi></msub></mfrac></msup></mfrac><mo>)</mo></mrow></math>""",
+    "learning_rate": """<math display="block" aria-label="learning rate equals d model to minus one half times minimum of step to minus one half and step times warmup to minus three halves"><mrow><mi>lrate</mi><mo>=</mo><msubsup><mi>d</mi><mi>model</mi><mrow><mo>−</mo><mn>0.5</mn></mrow></msubsup><mo>·</mo><mi mathvariant="normal">min</mi><mo>(</mo><msup><mi>step</mi><mrow><mo>−</mo><mn>0.5</mn></mrow></msup><mo>,</mo><mi>step</mi><mo>·</mo><msup><mi>warmup</mi><mrow><mo>−</mo><mn>1.5</mn></mrow></msup><mo>)</mo></mrow></math>""",
+    "complexity": """<math display="block" aria-label="attention complexity big O n squared d; recurrent complexity big O n d squared"><mrow><msub><mi>C</mi><mi>attn</mi></msub><mo>=</mo><mi>O</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>d</mi><mo>)</mo><mo>,</mo><mspace width="2em"/><msub><mi>C</mi><mi>rnn</mi></msub><mo>=</mo><mi>O</mi><mo>(</mo><mi>n</mi><msup><mi>d</mi><mn>2</mn></msup><mo>)</mo></mrow></math>""",
+    "path_length": """<math display="block" aria-label="self-attention maximum path length big O one; recurrent maximum path length big O n"><mrow><msub><mi>L</mi><mi>attn</mi></msub><mo>=</mo><mi>O</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>,</mo><mspace width="2em"/><msub><mi>L</mi><mi>rnn</mi></msub><mo>=</mo><mi>O</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>""",
+}
+
 
 def serve(project_root: Path, host: str = "127.0.0.1", port: int = 8000) -> None:
     server = create_server(project_root, host, port)
@@ -225,7 +238,7 @@ def render_index(papers: tuple[PaperSummary, ...], project_root: Path | None = N
                     f"<p>{html.escape(paper.supported_claim)}</p>",
                     prediction_action,
                     f'<form class="inline" method="post" action="/tutor/{html.escape(paper.slug, quote=True)}/start">',
-                    '<button class="secondary" type="submit">Start full Socratic quiz</button>',
+                    '<button class="secondary" type="submit">Start varied Socratic quiz</button>',
                     "</form>",
                     f'<form method="post" action="/demo/{html.escape(paper.slug, quote=True)}">',
                     '<button class="secondary" type="submit">Run reviewed replay</button>',
@@ -263,7 +276,9 @@ def _render_saved_sessions(papers: tuple[PaperSummary, ...], project_root: Path 
     for session in sessions[:8]:
         paper = paper_by_slug[session["paper_slug"]]
         attempts = sum(len(response.get("attempts", [])) for response in session["responses"])
-        mode = "Prediction lab" if session.get("mode") == "prediction_lab" else "Full Socratic quiz"
+        mode = (
+            "Prediction lab" if session.get("mode") == "prediction_lab" else "Varied Socratic quiz"
+        )
         updated = session.get("updated_at", "").replace("T", " ")[:16] + " UTC"
         items.append(
             '<li class="saved-session">'
@@ -291,11 +306,15 @@ def render_tutor(
     base = f"/tutor/{html.escape(paper.slug, quote=True)}/{session_id}"
     question = current_question(content, session)
     progress = min(session["position"] + 1, len(session["question_order"]))
+    progress_label = f"question {progress} of {len(session['question_order'])}"
+    bank = session.get("question_bank_size")
+    if isinstance(bank, int) and bank > len(session["question_order"]):
+        progress_label += f" · selected from {bank}-question bank"
     header = (
         '<main><p><a href="/">All papers</a></p>'
         f"<h1>{html.escape(paper.title)}</h1>"
         f'<p class="meta">{html.escape(session["stage"].replace("_", " ").title())} · '
-        f"question {progress} of {len(session['question_order'])}</p>"
+        f"{html.escape(progress_label)}</p>"
         + (
             _render_lab_progress(session)
             if session["stage"] == "prediction_lab"
@@ -332,10 +351,12 @@ def render_tutor(
         else:
             body = (
                 '<section class="panel"><h2>Quiz complete</h2>'
-                "<p>Your responses are saved locally. The optional evidence check now runs the "
-                "paper mechanism and a known-bad variant against independent values.</p>"
+                "<p>Your responses are saved locally. A new quiz prioritizes questions you have "
+                "seen less often while maintaining topic coverage.</p>"
+                f'<form class="inline" method="post" action="/tutor/{html.escape(paper.slug, quote=True)}/start">'
+                '<button type="submit">Start another varied quiz</button></form>'
                 f'<form method="post" action="/demo/{html.escape(paper.slug, quote=True)}">'
-                '<button type="submit">Run mechanism evidence check</button></form></section>'
+                '<button class="secondary" type="submit">Run mechanism evidence check</button></form></section>'
             )
     else:
         body = "<p>This tutor session has an unsupported state.</p>"
@@ -376,9 +397,10 @@ def _render_question(
             '<textarea id="answer" name="answer" rows="5" maxlength="4000" required></textarea>'
         )
     return (
-        f'{probe}<section class="panel"><p class="eyebrow">{html.escape(question.answer_type.replace("_", " "))}</p>'
+        f'{probe}<section class="panel"><p class="eyebrow">{html.escape(question.answer_type.replace("_", " "))} · {html.escape(question.difficulty)}</p>'
         f"<h2>{html.escape(question.prompt)}</h2>"
-        f'<p class="meta">Source: {html.escape(question.source["section"])} · '
+        + _render_formula(question)
+        + f'<p class="meta">Source: {html.escape(question.source["section"])} · '
         f"{html.escape(question.source['locator'])}</p>"
         + _render_experiment_code(project_root, slug, question)
         + f'<form method="post" action="{base}/answer">{choices}'
@@ -448,6 +470,22 @@ def _render_experiment_code(project_root: Path | None, slug: str, question: Ques
     )
 
 
+def _render_formula(question: Question) -> str:
+    if not question.formula:
+        return ""
+    formula = question.formula
+    mathml = FORMULA_MATHML[formula["id"]]
+    pdf_url = f"https://arxiv.org/pdf/1706.03762#page={formula['page']}"
+    return (
+        '<section class="formula-card"><p class="eyebrow">Formula in the paper</p>'
+        f'<div class="math-display">{mathml}</div>'
+        f'<p class="formula-citation"><a href="{html.escape(pdf_url, quote=True)}">'
+        f"PDF p. {formula['page']} · {html.escape(formula['reference'])}</a></p>"
+        "<details><summary>LaTeX source</summary>"
+        f"<code>{html.escape(formula['latex'])}</code></details></section>"
+    )
+
+
 def _render_lab_progress(session: dict) -> str:
     step = min(session["position"] + 1, len(session["question_order"]))
     labels = ("Understand the code", "Predict, run, reconcile")
@@ -498,7 +536,8 @@ def _render_assessment(base: str, question: Question, session: dict) -> str:
     return (
         '<section class="panel"><p class="eyebrow">Compare, then judge your answer</p>'
         f"<h2>{html.escape(question.prompt)}</h2>"
-        f'<ul class="transcript"><li><strong>Your answer:</strong> {html.escape(response["attempts"][-1]["answer"])}</li>'
+        + _render_formula(question)
+        + f'<ul class="transcript"><li><strong>Your answer:</strong> {html.escape(response["attempts"][-1]["answer"])}</li>'
         f"<li><strong>Reviewed answer:</strong> {html.escape(question.reviewed_answer)}</li>"
         f"<li><strong>Why it matters:</strong> {html.escape(question.why_it_matters)}</li></ul>"
         f'<form method="post" action="{base}/assess"><fieldset><legend>Self-assessment</legend>'
@@ -520,7 +559,8 @@ def _render_feedback(base: str, question: Question, session: dict) -> str:
     return (
         f'<section class="panel"><p class="eyebrow">{html.escape(outcome)}</p>'
         f"<h2>{html.escape(question.prompt)}</h2>"
-        f'<ul class="transcript"><li><strong>Your answer:</strong> {html.escape(response["attempts"][-1]["answer"])}</li>'
+        + _render_formula(question)
+        + f'<ul class="transcript"><li><strong>Your answer:</strong> {html.escape(response["attempts"][-1]["answer"])}</li>'
         f"<li><strong>Reviewed answer:</strong> {html.escape(question.reviewed_answer)}</li>"
         f"<li><strong>Why it matters:</strong> {html.escape(question.why_it_matters)}</li></ul>"
         f'<form method="post" action="{base}/continue"><button type="submit">Continue</button></form></section>'
@@ -707,6 +747,13 @@ def _page(title: str, body: str) -> str:
     th, td {{ border: 1px solid #aaa; padding: .55rem; text-align: right; }}
     th:first-child, td:first-child {{ text-align: left; }}
     .result {{ border-left: 3px solid #161616; font-size: 1.2rem; padding: .6rem 1rem; }}
+    .formula-card {{ background: #f7f8fa; border: 1px solid #aaa; margin: 1rem 0;
+                     padding: .75rem 1rem; }}
+    .formula-card .eyebrow {{ margin: 0; }}
+    .math-display {{ font-size: 1.25rem; overflow-x: auto; padding: .8rem 0; text-align: center; }}
+    .math-display math {{ font-size: 1.3em; }}
+    .formula-citation {{ margin: .25rem 0 .6rem; }}
+    .formula-card details code {{ display: block; overflow-x: auto; padding: .4rem 0; }}
     .session-history {{ border: 1px solid #bbb; margin: 1rem 0; padding: .75rem 1rem; }}
     .session-history summary {{ cursor: pointer; font-weight: 700; }}
     .history-item {{ margin: .8rem 0; }}

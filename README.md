@@ -52,9 +52,11 @@ Open <http://127.0.0.1:8000>. The Transformer card starts with a short presentat
 
 Every paper also has two longer paths:
 
-- **Start full Socratic quiz:** answer one question at a time, record confidence, retry a
-  narrower objective check without seeing the answer, compare prose to a reviewed answer,
-  and inspect a strict evidence map.
+- **Start varied Socratic quiz:** answer a balanced 12-question selection from the paper's
+  bank, prioritized toward questions seen less often, record confidence, retry a narrower
+  objective check without seeing the answer, compare prose to a reviewed answer, and
+  inspect a strict evidence map. Transformer formula questions render the equation inline
+  with authored LaTeX and an exact PDF page/equation citation.
 - **Run reviewed replay:** execute the fixed known-state presentation path and bounded
   mechanism check.
 

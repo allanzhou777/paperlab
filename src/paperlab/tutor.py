@@ -1,6 +1,7 @@
 import json
 import os
 import uuid
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from .errors import PaperLabError
 from .prediction import run_experiment
 
 MAX_ANSWER_CHARACTERS = 4_000
+FULL_QUIZ_QUESTION_COUNT = 12
 VALID_ASSESSMENTS = {"incorrect", "partial", "correct"}
 SKILL_GROUPS = (
     ("foundations", {"orientation"}),
@@ -26,10 +28,8 @@ class TutorStore:
         self.slug = slug
 
     def create(self, content: StudyContent, *, surface: str = "api") -> dict:
-        diagnostic_ids = _diagnostic_ids(content.questions)
-        remaining_ids = [
-            question.id for question in content.questions if question.id not in diagnostic_ids
-        ]
+        exposure = self.question_exposure() if surface == "web" else Counter()
+        question_order, diagnostic_count = _varied_question_order(content.questions, exposure)
         now = _utc_now()
         session = {
             "schema_version": 1,
@@ -41,8 +41,9 @@ class TutorStore:
             "mode": "full_quiz",
             "stage": "diagnostic",
             "view": "question",
-            "question_order": diagnostic_ids + remaining_ids,
-            "diagnostic_count": len(diagnostic_ids),
+            "question_order": question_order,
+            "diagnostic_count": diagnostic_count,
+            "question_bank_size": len(content.questions),
             "position": 0,
             "responses": [],
             "created_at": now,
@@ -146,6 +147,16 @@ class TutorStore:
             ):
                 sessions.append(session)
         return sorted(sessions, key=lambda item: item.get("updated_at", ""), reverse=True)
+
+    def question_exposure(self) -> Counter[str]:
+        exposure: Counter[str] = Counter()
+        for session in self.list_web_sessions():
+            exposure.update(
+                response.get("question_id")
+                for response in session["responses"]
+                if isinstance(response.get("question_id"), str)
+            )
+        return exposure
 
     def path(self, session_id: str) -> Path:
         if len(session_id) != 12 or any(
@@ -351,7 +362,50 @@ def skill_map(content: StudyContent, session: dict) -> list[dict]:
     return result
 
 
-def _diagnostic_ids(questions: tuple[Question, ...]) -> list[str]:
+def _varied_question_order(
+    questions: tuple[Question, ...], exposure: Counter[str]
+) -> tuple[list[str], int]:
+    indexed = {question.id: index for index, question in enumerate(questions)}
+    diagnostic_ids = _diagnostic_ids(questions, exposure, indexed)
+    eligible = [
+        question
+        for question in questions
+        if question.id not in diagnostic_ids and question.lab is None
+    ]
+    selected = list(diagnostic_ids)
+    phase_counts = Counter(
+        question.phase for question in questions if question.id in diagnostic_ids
+    )
+    target = min(FULL_QUIZ_QUESTION_COUNT, len(eligible) + len(selected))
+    while len(selected) < target and eligible:
+        question = min(
+            eligible,
+            key=lambda item: (
+                exposure[item.id],
+                phase_counts[item.phase],
+                indexed[item.id],
+            ),
+        )
+        eligible.remove(question)
+        selected.append(question.id)
+        phase_counts[question.phase] += 1
+
+    selected_questions = [question for question in questions if question.id in selected]
+    if not any(question.answer_type == "prediction" for question in selected_questions):
+        predictions = [
+            question
+            for question in questions
+            if question.answer_type == "prediction" and question.lab is None
+        ]
+        if predictions:
+            prediction = min(predictions, key=lambda item: (exposure[item.id], indexed[item.id]))
+            selected[-1] = prediction.id
+    return selected, len(diagnostic_ids)
+
+
+def _diagnostic_ids(
+    questions: tuple[Question, ...], exposure: Counter[str], indexed: dict[str, int]
+) -> list[str]:
     selected = []
     for _, phases in SKILL_GROUPS:
         candidates = [
@@ -360,15 +414,16 @@ def _diagnostic_ids(questions: tuple[Question, ...]) -> list[str]:
             if question.phase in phases and question.answer_type != "prediction"
         ]
         if candidates:
-            objective = next(
-                (
-                    question
-                    for question in candidates
-                    if question.check.get("mode") in {"exact", "numeric_tolerance"}
-                ),
-                None,
+            selected.append(
+                min(
+                    candidates,
+                    key=lambda item: (
+                        exposure[item.id],
+                        item.check.get("mode") not in {"exact", "numeric_tolerance"},
+                        indexed[item.id],
+                    ),
+                ).id
             )
-            selected.append((objective or candidates[0]).id)
         if len(selected) == 3:
             break
     if len(selected) < 3:

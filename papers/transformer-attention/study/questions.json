@@ -48,6 +48,7 @@
       "reviewed_answer": "C. Compute query-key dot products, scale them, normalize each query row, then combine values.",
       "why_it_matters": "Every committed domain mutant changes one part of this order or its masking boundary.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1"},
+      "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1)"},
       "check": {"mode": "exact", "expected": "C"}
     },
     {
@@ -59,6 +60,7 @@
       "reviewed_answer": "8, because sqrt(64) = 8.",
       "why_it_matters": "The denominator is determined by key dimension, not sequence length or model depth.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1; Section 3.2.2 gives d_k=64"},
+      "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1)"},
       "check": {"mode": "numeric_tolerance", "expected": 8.0, "tolerance": 0.0}
     },
     {
@@ -71,6 +73,7 @@
       "why_it_matters": "The scaling term is an optimization-motivated correction, not decorative normalization.",
       "required_ideas": ["dot-product variance grows with d_k", "softmax saturation or small gradients"],
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Paragraph after Equation 1 and footnote 1"},
+      "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1) and footnote 4"},
       "check": {"mode": "self_review"}
     },
     {
@@ -82,6 +85,7 @@
       "reviewed_answer": "Approximately 0.669762: exp(1/sqrt(2)) / (exp(1/sqrt(2)) + 1).",
       "why_it_matters": "This independently connects Equation 1 to a literal checked by the runner.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1; PaperLab public derivation"},
+      "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1)"},
       "check": {"mode": "numeric_tolerance", "expected": 0.6697615493266569, "tolerance": 0.000001}
     },
     {
@@ -94,6 +98,7 @@
       "reviewed_answer": "A. Masking logits before softmax gives illegal positions zero probability while the allowed positions still sum to one.",
       "why_it_matters": "Masking after softmax changes normalization; omitting the mask leaks future outputs.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.3", "locator": "Final bullet"},
+      "formula": {"id": "masked_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}+M\\right)V,\\quad M_{ij}=-\\infty\\text{ for illegal connections}", "page": 5, "reference": "Section 3.2.3 masking rule applied to Equation (1)"},
       "check": {"mode": "exact", "expected": "A"}
     },
     {
@@ -129,6 +134,7 @@
       "reviewed_answer": "4 times: (n*d^2)/(n^2*d) = d/n = 512/128 = 4.",
       "why_it_matters": "The paper's efficiency argument depends on the relationship between sequence length and representation dimension.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1 and following paragraph"},
+      "formula": {"id": "complexity", "latex": "C_{attn}=O(n^2d),\\quad C_{rnn}=O(nd^2)", "page": 6, "reference": "Table 1"},
       "check": {"mode": "numeric_tolerance", "expected": 4.0, "tolerance": 0.0}
     },
     {
@@ -170,6 +176,7 @@
       "reviewed_answer": "B. The program allocates one float32 entry for every query-key pair, so it isolates an n by n attention-score buffer. It does not run a full Transformer.",
       "why_it_matters": "A valid prediction starts by naming exactly what the experiment measures and what it leaves out.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1: self-attention complexity"},
+      "formula": {"id": "complexity", "latex": "C_{attn}=O(n^2d),\\quad C_{rnn}=O(nd^2)", "page": 6, "reference": "Table 1"},
       "check": {"mode": "exact", "expected": "B"},
       "lab": {"id": "attention-score-storage", "step": "understand_code"}
     },
@@ -182,8 +189,143 @@
       "reviewed_answer": "4 times. A dense score matrix has n squared entries, so doubling n multiplies both its entry count and its FP32 byte count by 2 squared = 4.",
       "why_it_matters": "The experiment turns the paper's quadratic self-attention term into a falsifiable, locally measured consequence.",
       "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1: self-attention O(n squared d)"},
+      "formula": {"id": "complexity", "latex": "C_{attn}=O(n^2d),\\quad C_{rnn}=O(nd^2)", "page": 6, "reference": "Table 1"},
       "check": {"mode": "numeric_tolerance", "expected": 4.0, "tolerance": 0.0},
       "lab": {"id": "attention-score-storage", "step": "predict"}
+    },
+    {
+      "id": "residual-15",
+      "phase": "architecture",
+      "difficulty": "core",
+      "objective": "Trace the residual and normalization boundary.",
+      "prompt": "Which expression describes the output of each encoder or decoder sub-layer in the original Transformer?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Sublayer(LayerNorm(x))", "B": "LayerNorm(x + Sublayer(x))", "C": "x + LayerNorm(x)", "D": "LayerNorm(Sublayer(x)) without a residual"},
+      "reviewed_answer": "B. The original post-norm Transformer applies the sub-layer, adds its input through a residual connection, and then applies layer normalization.",
+      "why_it_matters": "This prevents confusing the original post-norm architecture with later pre-norm variants.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.1", "locator": "Encoder and Decoder Stacks"},
+      "formula": {"id": "residual_layer_norm", "latex": "\\operatorname{LayerNorm}(x+\\operatorname{Sublayer}(x))", "page": 3, "reference": "unnumbered sub-layer equation"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "multihead-width-16",
+      "phase": "architecture",
+      "difficulty": "core",
+      "objective": "Calculate the concatenated multi-head width.",
+      "prompt": "The base model uses h = 8 heads and d_v = 64 per head. What is the width of Concat(head_1, ..., head_h) before W^O?",
+      "answer_type": "numeric",
+      "reviewed_answer": "512. Concatenating 8 outputs of width 64 gives h d_v = 8 x 64 = 512, matching d_model.",
+      "why_it_matters": "The head dimension is reduced so concatenation restores the model width rather than multiplying compute by eight.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.2", "locator": "Multi-head definition and projection dimensions"},
+      "formula": {"id": "multi_head", "latex": "\\operatorname{MultiHead}(Q,K,V)=\\operatorname{Concat}(head_1,\\ldots,head_h)W^O", "page": 5, "reference": "MultiHead definition"},
+      "check": {"mode": "numeric_tolerance", "expected": 512, "tolerance": 0}
+    },
+    {
+      "id": "score-shape-17",
+      "phase": "derivation",
+      "difficulty": "core",
+      "objective": "Infer the query-key score-matrix shape.",
+      "prompt": "If Q contains 5 query positions and K contains 7 key positions, how many scalar entries are in QK^T for one head?",
+      "answer_type": "numeric",
+      "reviewed_answer": "35. QK^T has one compatibility score for every query-key pair, so its shape is 5 by 7.",
+      "why_it_matters": "This shape explains both cross-attention with unequal lengths and the quadratic n by n self-attention case.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1"},
+      "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1)"},
+      "check": {"mode": "numeric_tolerance", "expected": 35, "tolerance": 0}
+    },
+    {
+      "id": "softmax-axis-18",
+      "phase": "mechanism",
+      "difficulty": "stretch",
+      "objective": "Identify the normalization axis from the semantics.",
+      "prompt": "For batched QK^T scores, which dimension must softmax normalize so every query forms a distribution over keys?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Across query rows for each key", "B": "Across key columns within each query row", "C": "Across the batch dimension", "D": "Across value-vector features after multiplying by V"},
+      "reviewed_answer": "B. Each query row is normalized across its candidate keys, producing weights that sum to one for that query.",
+      "why_it_matters": "A softmax on the wrong axis can produce plausible numbers while implementing the wrong operation.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.2.1", "locator": "Equation 1 and Figure 2"},
+      "formula": {"id": "scaled_attention", "latex": "\\operatorname{Attention}(Q,K,V)=\\operatorname{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V", "page": 4, "reference": "Equation (1)"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "ffn-parameters-19",
+      "phase": "derivation",
+      "difficulty": "stretch",
+      "objective": "Connect the position-wise equation to parameter count.",
+      "prompt": "Ignoring biases, how many weights are in one base-model position-wise FFN with d_model = 512 and d_ff = 2048?",
+      "answer_type": "numeric",
+      "reviewed_answer": "2,097,152 weights: 512 x 2048 for W1 plus 2048 x 512 for W2.",
+      "why_it_matters": "The FFN is applied independently at each position but contains a substantial share of each layer's parameters.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.3", "locator": "Equation 2 and following dimensions"},
+      "formula": {"id": "feed_forward", "latex": "\\operatorname{FFN}(x)=\\max(0,xW_1+b_1)W_2+b_2", "page": 5, "reference": "Equation (2)"},
+      "check": {"mode": "numeric_tolerance", "expected": 2097152, "tolerance": 0}
+    },
+    {
+      "id": "position-even-20",
+      "phase": "derivation",
+      "difficulty": "intro",
+      "objective": "Evaluate the even sinusoidal positional component.",
+      "prompt": "At position pos = 0, what is PE(pos, 2i) for any i?",
+      "answer_type": "numeric",
+      "reviewed_answer": "0, because every even component is sin(0 divided by its wavelength), and sin(0) = 0.",
+      "why_it_matters": "Evaluating a boundary case makes the positional formula concrete rather than decorative.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.5", "locator": "Sinusoidal positional encoding equations"},
+      "formula": {"id": "positional_sine", "latex": "PE_{(pos,2i)}=\\sin\\left(pos/10000^{2i/d_{model}}\\right)", "page": 6, "reference": "sinusoidal positional equation"},
+      "check": {"mode": "numeric_tolerance", "expected": 0, "tolerance": 0}
+    },
+    {
+      "id": "position-odd-21",
+      "phase": "derivation",
+      "difficulty": "intro",
+      "objective": "Evaluate the odd sinusoidal positional component.",
+      "prompt": "At position pos = 0, what is PE(pos, 2i + 1) for any i?",
+      "answer_type": "numeric",
+      "reviewed_answer": "1, because every odd component is cos(0 divided by its wavelength), and cos(0) = 1.",
+      "why_it_matters": "Together with the even component, this gives a checkable signature for the position-zero encoding.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "3.5", "locator": "Sinusoidal positional encoding equations"},
+      "formula": {"id": "positional_cosine", "latex": "PE_{(pos,2i+1)}=\\cos\\left(pos/10000^{2i/d_{model}}\\right)", "page": 6, "reference": "cosinusoidal positional equation"},
+      "check": {"mode": "numeric_tolerance", "expected": 1, "tolerance": 0}
+    },
+    {
+      "id": "schedule-22",
+      "phase": "mechanism",
+      "difficulty": "core",
+      "objective": "Interpret both branches of the learning-rate schedule.",
+      "prompt": "Which description matches the paper's learning-rate schedule around warmup_steps?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "Constant during warmup, then exponential decay", "B": "Linear increase during warmup, then inverse-square-root decay", "C": "Inverse-square-root decay from the first step", "D": "Linear increase for the entire training run"},
+      "reviewed_answer": "B. The minimum selects a term linear in step number during warmup and a step_num^(-1/2) term afterward.",
+      "why_it_matters": "Reading the piecewise behavior from the compact formula is a reusable optimization skill.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "5.3", "locator": "Equation 3"},
+      "formula": {"id": "learning_rate", "latex": "lrate=d_{model}^{-0.5}\\min(step\\_num^{-0.5},step\\_num\\cdot warmup\\_steps^{-1.5})", "page": 7, "reference": "Equation (3)"},
+      "check": {"mode": "exact", "expected": "B"}
+    },
+    {
+      "id": "complexity-crossover-23",
+      "phase": "evidence",
+      "difficulty": "core",
+      "objective": "Find the sequence-length complexity crossover.",
+      "prompt": "Ignoring constants, when n = d, what is the ratio O(n d^2) / O(n^2 d) of recurrent to self-attention per-layer complexity?",
+      "answer_type": "numeric",
+      "reviewed_answer": "1. The ratio simplifies to d/n, so the two expressions are equal when n = d.",
+      "why_it_matters": "The paper does not claim self-attention is asymptotically cheaper for every possible sequence length.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1 and complexity discussion"},
+      "formula": {"id": "complexity", "latex": "C_{attn}=O(n^2d),\\quad C_{rnn}=O(nd^2)", "page": 6, "reference": "Table 1"},
+      "check": {"mode": "numeric_tolerance", "expected": 1, "tolerance": 0}
+    },
+    {
+      "id": "path-length-24",
+      "phase": "evidence",
+      "difficulty": "core",
+      "objective": "Compare long-range signal path length.",
+      "prompt": "According to Table 1, what is the maximum path length between positions for unrestricted self-attention versus a recurrent layer?",
+      "answer_type": "multiple_choice",
+      "choices": {"A": "O(1) versus O(n)", "B": "O(n) versus O(1)", "C": "O(log n) for both", "D": "O(n squared) for both"},
+      "reviewed_answer": "A. Unrestricted self-attention connects any two positions in one layer, while recurrence requires a path that grows linearly with sequence length.",
+      "why_it_matters": "Short paths are a separate motivation from parallelism and arithmetic complexity.",
+      "source": {"url": "https://arxiv.org/html/1706.03762", "section": "4", "locator": "Table 1 and following discussion"},
+      "formula": {"id": "path_length", "latex": "L_{attn}=O(1),\\quad L_{rnn}=O(n)", "page": 6, "reference": "Table 1: maximum path length"},
+      "check": {"mode": "exact", "expected": "A"}
     }
   ]
 }

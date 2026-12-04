@@ -22,7 +22,7 @@ def test_index_lists_pack_and_demo_action() -> None:
     assert "Attention Is All You Need" in page
     assert 'action="/demo/transformer-attention"' in page
     assert 'action="/tutor/transformer-attention/start"' in page
-    assert "Start full Socratic quiz" in page
+    assert "Start varied Socratic quiz" in page
     assert "Open 128 → 256 prediction lab" in page
     assert "No network or model is used" in page
 
@@ -84,6 +84,24 @@ def test_tutor_renders_one_question_without_revealing_answer() -> None:
     assert f'action="/tutor/{paper.slug}/{created["session_id"]}/answer"' in page
     assert "Reviewed answer" not in page
     assert "Evidence map" in page
+    assert "selected from 25-question bank" in page
+
+
+def test_formula_question_renders_math_latex_and_exact_paper_citation() -> None:
+    paper = next(paper for paper in list_papers(ROOT) if paper.slug == "transformer-attention")
+    created = start_tutor(ROOT, paper.slug)
+    content, session = load_tutor(ROOT, paper.slug, created["session_id"])
+    session["question_order"] = ["equation-04"]
+    session["position"] = 0
+
+    page = render_tutor(paper, content, session, ROOT)
+
+    assert "Formula in the paper" in page
+    assert '<math display="block"' in page
+    assert "PDF p. 4 · Equation (1)" in page
+    assert "https://arxiv.org/pdf/1706.03762#page=4" in page
+    assert "LaTeX source" in page
+    assert "\\operatorname{Attention}" in page
 
 
 def test_tutor_wrong_objective_answer_shows_probe_not_answer() -> None:
