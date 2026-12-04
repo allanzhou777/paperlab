@@ -62,15 +62,21 @@ def build(destination: Path) -> None:
         pdf.drawRightString(900, 33, str(number))
         pdf.showPage()
 
-    def section(label, body, x, y, width):
+    def bullets(items, x, y, width, size=21):
+        for item in items:
+            pdf.setFillColor(HexColor(ACCENT))
+            pdf.circle(x + 4, HEIGHT - y - size * 0.55, 2.7, stroke=0, fill=1)
+            y += para(item, x + 19, y, width - 19, size) + 13
+
+    def section(label, items, x, y, width):
         height = para(label, x, y, width, 22, ACCENT, bold=True)
-        para(body, x, y + height + 8, width)
+        bullets(items, x, y + height + 15, width)
 
     box(0, 0, WIDTH, HEIGHT, DARK)
     box(MARGIN, 88, 52, 5, "#68D5B7")
     para("PaperLab", MARGIN, 115, 810, 76, "#FFFFFF", bold=True)
     para(
-        "Studying AI papers through questions<br/>and executable checks",
+        "A local tutor for foundational AI papers",
         MARGIN,
         220,
         810,
@@ -89,27 +95,19 @@ def build(destination: Path) -> None:
     para(f"Code snapshot {COMMIT}", MARGIN, 454, 810, 13, LIGHT)
     pdf.showPage()
 
-    start(
-        "A study session turns reading into a prediction",
-        "PaperLab is a local study tool for readers who want to explain a mechanism and check it.",
-    )
+    start("What happens in a study session")
     for index, (label, body) in enumerate(
         [
-            ("Read the equation", "The Transformer bank puts cited formulas beside the question."),
-            (
-                "Commit an answer",
-                "The tutor saves attempts and confidence. A wrong objective answer can trigger a retry.",
-            ),
-            (
-                "Check a prediction",
-                "A registered local experiment runs after the learner submits a prediction and selects Run.",
-            ),
+            ("Read", "See the relevant equation and its page citation."),
+            ("Answer", "Save an attempt and confidence. A first miss can trigger a hint."),
+            ("Test", "Lock a prediction, then run the local experiment and see the result."),
         ]
     ):
-        y = 179 + index * 91
-        box(MARGIN, y + 4, 3, 62, ACCENT)
-        para(label, MARGIN + 19, y, 234, 22, bold=True)
-        para(body, 320, y, 573, 20)
+        y = 148 + index * 92
+        box(MARGIN, y, 36, 36, ACCENT)
+        para(str(index + 1), MARGIN + 11, y + 4, 20, 21, "#FFFFFF", bold=True)
+        para(label, MARGIN + 57, y + 3, 138, 23, bold=True)
+        para(body, 251, y + 5, 635, 21)
     finish(
         2,
         source("Transformer question bank", "papers/transformer-attention/study/questions.json"),
@@ -119,24 +117,33 @@ def build(destination: Path) -> None:
     start("What I built and what I reused")
     section(
         "PaperLab implementation",
-        "I scoped the paper mechanisms and reviewed questions, fixtures, and claims. Codex assisted with implementation and tests for the Python tutor, web UI, persistence, and experiment checks.",
+        (
+            "I scoped the mechanisms and reviewed the questions and fixtures.",
+            "Codex helped build and test the tutor, web UI, and experiment runner.",
+            "The tutor saves answers across restarts.",
+        ),
         MARGIN,
         151,
         407,
     )
     section(
         "Reused sources",
-        "Jane Street’s Socratic Tutor skill informed the diagnostic, retry and evidence map. PaperLab runs its own Python 3.11+ standard-library implementation. The original papers supply the equations.",
+        (
+            "Jane Street inspired the diagnostic, retries, and progress map.",
+            "The original papers supply the equations.",
+            "The app runs on Python 3.11+.",
+        ),
         513,
         151,
         387,
     )
-    box(MARGIN, 365, 840, 92, "#E4F1EC")
-    para("Starting point", 77, 379, 184, 19, bold=True)
+    box(MARGIN, 359, 840, 92, "#E4F1EC")
+    para("Starting point", 77, 371, 184, 19, bold=True)
     para(
-        "At bd0490d the acceptance test had no installed PaperLab CLI. It now invokes both Transformer fixtures and checks the outputs against frozen expected values.",
+        "<b>bd0490d</b> &nbsp; Test failed because the CLI was missing.<br/>"
+        "<b>49ece24</b> &nbsp; The same test passes on both Transformer fixtures.",
         259,
-        376,
+        371,
         621,
         19,
     )
@@ -148,26 +155,33 @@ def build(destination: Path) -> None:
     )
 
     start(
-        "Decision 1   Make feedback deterministic",
-        "Choose rules that the instructor can reproduce offline and inspect in tests.",
+        "Decision 1. How should the tutor give feedback?",
     )
     section(
         "Alternative",
-        "Use a language model to grade explanations and generate follow-ups. That would require evaluating the grading itself.",
+        (
+            "Ask an LLM to grade prose and write follow-ups.",
+            "That adds a grading system we would have to validate.",
+        ),
         MARGIN,
-        177,
+        148,
         385,
     )
     section(
         "Implemented",
-        "Check choice and numeric answers directly. After a first miss, retain the response and offer a narrower prompt. Learners compare prose with a reviewed answer and assess it themselves.",
+        (
+            "Check choice and numeric answers in Python.",
+            "Save the first miss and offer a hint.",
+            "Let learners self-check written answers.",
+        ),
         490,
-        177,
+        148,
         408,
     )
-    box(MARGIN, 374, 840, 77, "#E4F1EC")
+    box(MARGIN, 375, 840, 77, "#E4F1EC")
     para(
-        "I asked Codex to implement the state transitions. The tests verify that the first miss shows a probe and keeps the reviewed answer hidden.",
+        "<b>Tested behavior</b> &nbsp; After a first miss, the hint appears and the answer stays hidden.<br/>"
+        "Codex helped implement and test those transitions.",
         78,
         387,
         803,
@@ -181,32 +195,32 @@ def build(destination: Path) -> None:
     )
 
     start(
-        "Decision 2   Choose a fixture that exposes a bug",
-        "The debugging problem was a test input that could let a wrong implementation pass.",
+        "Decision 2. Can the test catch a wrong axis?",
     )
     for index, (label, body) in enumerate(
         [
             (
                 "Symptom",
-                "For the proposed identity-like scores, row and column softmax gave identical matrices.",
+                "Row and column softmax gave identical results on the first test input.",
             ),
             (
                 "Diagnosis",
-                "The scores were symmetric. Each row and matching column used the same values and denominator.",
+                "Each row matched its column, so both used the same logits and denominator.",
             ),
             (
                 "Fix and check",
-                "With agent assistance, I selected asymmetric inputs and froze independently derived targets. The wrong-axis variant then failed seven comparisons.",
+                "With Codex’s help, I chose asymmetric inputs and froze hand-derived targets.",
             ),
         ]
     ):
-        y = 177 + index * 82
+        y = 146 + index * 78
         para(label, MARGIN, y, 208, 21, ACCENT, bold=True)
         para(body, 271, y, 625, 20)
     para(
-        "The first mismatch was unmasked_output_0_0. Expected 1.339523, observed 1.000000.",
+        "<b>Result</b> &nbsp; The wrong-axis variant failed 7 checks.<br/>"
+        "First mismatch: 1.339523 expected, 1.000000 observed.",
         MARGIN,
-        437,
+        396,
         835,
         17,
         MUTED,
@@ -246,28 +260,35 @@ def build(destination: Path) -> None:
     )
 
     start(
-        "What the checks establish",
-        "PaperLab measures specified behaviors on small inputs and records the learner’s attempts.",
+        "What we measured and what to test next",
     )
     section(
-        "Model behavior",
-        "The attention checks establish agreement on two fixed fixtures. The storage lab measures the payload of one dense FP32 score buffer. Full translation quality and end-to-end memory require separate evaluation.",
+        "Model checks",
+        (
+            "Attention agrees with hand-derived values on two fixed inputs.",
+            "The storage lab measures one dense FP32 score buffer.",
+            "Full-model memory and translation quality need separate tests.",
+        ),
         MARGIN,
-        168,
+        148,
         408,
     )
     section(
-        "Learning behavior",
-        "Session history shows attempts and confidence. Free-form explanations rely on self-assessment. A next evaluation would quiz learners on new examples after a delay and score the answers independently.",
+        "Learning checks",
+        (
+            "History tracks attempts and confidence.",
+            "Learners assess their own prose answers.",
+            "Next test: independently score answers to new examples after a delay.",
+        ),
         510,
-        168,
+        148,
         390,
     )
-    box(MARGIN, 381, 840, 74, "#E4F1EC")
+    box(MARGIN, 395, 840, 57, "#E4F1EC")
     para(
-        "At the cited commit, the offline defense check passed 66 tests and returned the expected valid PASS and missing-mask FAIL.",
+        "<b>Offline check at 49ece24</b> &nbsp; 66 tests passed",
         78,
-        394,
+        410,
         799,
         20,
     )
