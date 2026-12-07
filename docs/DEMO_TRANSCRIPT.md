@@ -1,13 +1,13 @@
 # PaperForge — Word-for-Word 10–15 Minute Spoken Demo Transcript
 
 Target runtime: **12–13 minutes** (fits cleanly inside 10–15 minutes).  
-Working directory: `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab`
+Working directory: `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge`
 
 ---
 
 ## Before Hitting Record (30 seconds)
 1. Have `slides/paperforge-final.pdf` open in Preview / PDF viewer on Slide 1.
-2. Have a clean Terminal open at `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab`.
+2. Have a clean Terminal open at `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge`.
 3. Have your editor open with `src/paperforge/sandbox/ast_guard.py`, `src/paperforge/sandbox/executor.py`, and `docs/decisions/` ready.
 4. Keep a browser tab ready for `http://127.0.0.1:8000` (we'll start `paperforge serve` at 3:30).
 

@@ -1,11 +1,11 @@
 # PaperForge — 10–15 Minute Video Demo & Live Defense Script
 
-Use this guide when recording your 10–15 minute screen-share walkthrough for your professor. Every command runs directly from `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab`.
+Use this guide when recording your 10–15 minute screen-share walkthrough for your professor. Every command runs directly from `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge`.
 
 ---
 
 ## Pre-Recording Setup (1 min before hitting Record)
-1. Open **Terminal** at `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab`.
+1. Open **Terminal** at `/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge`.
 2. Verify clean state: `git status --short` (prints nothing).
 3. Have **VS Code / Editor** open with 3 tabs ready:
    - `docs/CLAIMS.md`

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "run_id": "f06ab9dab9a1",
+  "run_id": "300533bf8e92",
   "slug": "flash-attention",
   "paper_id": "dao-2022-flashattention",
   "claim_id": "tiled-online-softmax-exact-on-memory-v1",
@@ -8,19 +8,19 @@
   "reason_codes": [],
   "mode": "replay",
   "provenance": {
-    "commit": "8cd8df051062c66dec5d7a2f02704e9bc6a89ef8",
-    "clean": true,
+    "commit": "620b6316bedea633893b10e468ebb6cb0102bf69",
+    "clean": false,
     "python_version": "3.12.13",
     "numpy_version": "2.5.5",
     "platform": "macOS-26.5.1-arm64-arm-64bit",
-    "recorded_at": "2026-12-07T22:58:30.151633Z"
+    "recorded_at": "2026-12-07T23:28:00.088380Z"
   },
   "hashes": {
     "spec_sha256": "8b3dca689db9f3f1e949eba0b2f61879054fdaec0f45707005e2f84a03cf350e",
     "oracle_sha256": "d4fe5b8c0eb2dfadd9d9c401d54afc6b335f205fd2cdc0b73278f476a598716f",
     "excerpt_sha256": "56427f8d7511ec013b463e8bab91ebadbbacb82a0740a6b4e19d8f3cd38833ab",
     "candidate_sha256": "2a4c79655de5df35b279340377c12936942517aabed459722a037df46efb1596",
-    "trajectory_sha256": "9dd1cce49e555594fb245a1ddd63d39b5d48fd8032b9fa947ef8b7e9f0193216"
+    "trajectory_sha256": "e38844bb63abfd076512e62ba80a4cf8cd2acb297a7dd90ecfb310f18da635f7"
   },
   "trajectory_summary": {
     "steps": 8,
@@ -30,10 +30,10 @@
     "provider": "cassette-replay",
     "model": "accounts/fireworks/models/deepseek-v4p1-flash",
     "redteam_model": "accounts/fireworks/models/deepseek-v4p1-flash",
-    "cassette_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/benchmarks/flash-attention/cassettes/verified_run.jsonl",
+    "cassette_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge/benchmarks/flash-attention/cassettes/verified_run.jsonl",
     "total_prompt_tokens": 22235,
     "total_completion_tokens": 13537,
-    "wall_seconds": 6.79,
+    "wall_seconds": 7.847,
     "terminated_reason": "COMPLETED"
   },
   "verification": {
@@ -120,73 +120,73 @@
     },
     "scaling": {
       "passed": true,
-      "candidate_exponent": 0.2916,
+      "candidate_exponent": 0.2695,
       "max_allowed_exponent": 1.25,
-      "candidate_max_delta_mb": 9.812,
+      "candidate_max_delta_mb": 9.609,
       "max_allowed_delta_mb": 35.0,
       "measurements": [
         {
           "n": 1024,
-          "delta_mb": 6.516,
+          "delta_mb": 6.594,
           "peak_rss_mb": 32.578,
-          "baseline_rss_mb": 26.062,
-          "duration_seconds": 0.0067
+          "baseline_rss_mb": 25.984,
+          "duration_seconds": 0.0068
         },
         {
           "n": 2048,
-          "delta_mb": 7.656,
-          "peak_rss_mb": 33.641,
-          "baseline_rss_mb": 25.984,
-          "duration_seconds": 0.0256
+          "delta_mb": 7.484,
+          "peak_rss_mb": 33.797,
+          "baseline_rss_mb": 26.312,
+          "duration_seconds": 0.0247
         },
         {
           "n": 3072,
-          "delta_mb": 8.766,
-          "peak_rss_mb": 34.906,
-          "baseline_rss_mb": 26.141,
-          "duration_seconds": 0.0561
+          "delta_mb": 8.641,
+          "peak_rss_mb": 34.641,
+          "baseline_rss_mb": 26.0,
+          "duration_seconds": 0.0548
         },
         {
           "n": 4096,
-          "delta_mb": 9.812,
-          "peak_rss_mb": 36.031,
-          "baseline_rss_mb": 26.219,
-          "duration_seconds": 0.0992
+          "delta_mb": 9.609,
+          "peak_rss_mb": 35.938,
+          "baseline_rss_mb": 26.328,
+          "duration_seconds": 0.0966
         }
       ],
-      "naive_exponent": 1.8548,
+      "naive_exponent": 1.853,
       "naive_measurements": [
         {
           "n": 1024,
-          "delta_mb": 33.688,
-          "peak_rss_mb": 59.516,
-          "baseline_rss_mb": 25.828,
-          "duration_seconds": 0.0081
+          "delta_mb": 33.766,
+          "peak_rss_mb": 59.359,
+          "baseline_rss_mb": 25.594,
+          "duration_seconds": 0.0073
         },
         {
           "n": 2048,
           "delta_mb": 116.562,
-          "peak_rss_mb": 142.406,
-          "baseline_rss_mb": 25.844,
-          "duration_seconds": 0.0333
+          "peak_rss_mb": 142.375,
+          "baseline_rss_mb": 25.812,
+          "duration_seconds": 0.0338
         },
         {
           "n": 3072,
-          "delta_mb": 252.672,
-          "peak_rss_mb": 278.547,
-          "baseline_rss_mb": 25.875,
-          "duration_seconds": 0.0723
+          "delta_mb": 252.641,
+          "peak_rss_mb": 278.234,
+          "baseline_rss_mb": 25.594,
+          "duration_seconds": 0.0769
         },
         {
           "n": 4096,
-          "delta_mb": 442.531,
-          "peak_rss_mb": 468.375,
-          "baseline_rss_mb": 25.844,
-          "duration_seconds": 0.1554
+          "delta_mb": 442.5,
+          "peak_rss_mb": 468.422,
+          "baseline_rss_mb": 25.922,
+          "duration_seconds": 0.1635
         }
       ],
       "reason_code": null,
-      "detail": "Peak RSS exponent=0.29 (limit <=1.25), delta@4096=9.8 MB (limit <=35.0 MB). Naive O(N^2) baseline: exponent=1.85, delta@4096=442.5 MB."
+      "detail": "Peak RSS exponent=0.27 (limit <=1.25), delta@4096=9.6 MB (limit <=35.0 MB). Naive O(N^2) baseline: exponent=1.85, delta@4096=442.5 MB."
     },
     "mutations": {
       "total": 8,
@@ -275,6 +275,6 @@
     "Replay mode freezes LLM token outputs in a committed cassette while executing sandbox, differential, Hypothesis, scaling, and mutation checks live.",
     "Subprocess isolation uses scrubbed environment, RLIMIT_CPU/FSIZE/NOFILE, and a 50ms RSS watchdog, not a hardware VM or OS container."
   ],
-  "receipt_json_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/.paperforge/runs/f06ab9dab9a1/receipt.json",
-  "receipt_markdown_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperlab/.paperforge/runs/f06ab9dab9a1/receipt.md"
+  "receipt_json_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge/.paperforge/runs/300533bf8e92/receipt.json",
+  "receipt_markdown_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge/.paperforge/runs/300533bf8e92/receipt.md"
 }
