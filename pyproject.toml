@@ -41,3 +41,4 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/paperforge/ui/templates.py" = ["E501"]
+"slides/build_slides.py" = ["E501"]
