@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "run_id": "f9ff9e3def30",
+  "slug": "flash-attention",
+  "paper_id": "dao-2022-flashattention",
+  "claim_id": "tiled-online-softmax-exact-on-memory-v1",
+  "verdict": "PASS",
+  "reason_codes": [],
+  "mode": "replay",
+  "provenance": {
+    "commit": "f873e65aa4e175806ff432f343cddabf4c1985af",
+    "clean": false,
+    "python_version": "3.12.13",
+    "numpy_version": "2.5.5",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "recorded_at": "2026-12-07T22:38:59.159020Z"
+  },
+  "hashes": {
+    "spec_sha256": "8b3dca689db9f3f1e949eba0b2f61879054fdaec0f45707005e2f84a03cf350e",
+    "oracle_sha256": "d4fe5b8c0eb2dfadd9d9c401d54afc6b335f205fd2cdc0b73278f476a598716f",
+    "excerpt_sha256": "56427f8d7511ec013b463e8bab91ebadbbacb82a0740a6b4e19d8f3cd38833ab",
+    "candidate_sha256": "2a4c79655de5df35b279340377c12936942517aabed459722a037df46efb1596",
+    "trajectory_sha256": "852f825ba6407d4d286486427cd48913acc82f87f5ee9a45370e8e4d6c74d1ec"
+  },
+  "trajectory_summary": {
+    "steps": 8,
+    "implementer_attempts": 2,
+    "redteam_turns": 4,
+    "human_approved": true,
+    "provider": "cassette-replay",
+    "model": "accounts/fireworks/models/deepseek-v4p1-flash",
+    "redteam_model": "accounts/fireworks/models/deepseek-v4p1-flash",
+    "cassette_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge/benchmarks/flash-attention/cassettes/verified_run.jsonl",
+    "total_prompt_tokens": 22235,
+    "total_completion_tokens": 13537,
+    "wall_seconds": 6.473,
+    "terminated_reason": "COMPLETED"
+  },
+  "verification": {
+    "slug": "flash-attention",
+    "verdict": "PASS",
+    "reason_codes": [],
+    "code_sha256": "2a4c79655de5df35b279340377c12936942517aabed459722a037df46efb1596",
+    "ast_audit": {
+      "passed": true,
+      "violations": [],
+      "warnings": [
+        "Line 44: matrix multiplication with transposed operand may materialize an O(N^2) attention matrix; verified empirically via RSS."
+      ],
+      "defined_functions": [
+        "flash_attention"
+      ],
+      "imports": [
+        "math",
+        "numpy"
+      ]
+    },
+    "differential": {
+      "passed": true,
+      "cases": [
+        {
+          "case_id": "asymmetric_unmasked",
+          "passed": true,
+          "max_abs_err": 5.551115123125783e-16,
+          "max_rel_err": 6.414294476898097e-16,
+          "reason_code": null,
+          "detail": "Matched dense oracle within tolerance."
+        },
+        {
+          "case_id": "prime_length_causal_multi_tile",
+          "passed": true,
+          "max_abs_err": 4.440892098500626e-16,
+          "max_rel_err": 8.94995037118982e-15,
+          "reason_code": null,
+          "detail": "Matched dense oracle within tolerance."
+        },
+        {
+          "case_id": "extreme_logits_stability",
+          "passed": true,
+          "max_abs_err": 4.440892098500626e-16,
+          "max_rel_err": 3.6774451052784164e-16,
+          "reason_code": null,
+          "detail": "Matched dense oracle within tolerance."
+        },
+        {
+          "case_id": "causal_perturbation_base",
+          "passed": true,
+          "max_abs_err": 5.551115123125783e-16,
+          "max_rel_err": 1.5032317406360973e-15,
+          "reason_code": null,
+          "detail": "Matched dense oracle within tolerance."
+        },
+        {
+          "case_id": "causal_perturbation_future_changed",
+          "passed": true,
+          "max_abs_err": 2.842170943040401e-14,
+          "max_rel_err": 1.5032317406360973e-15,
+          "reason_code": null,
+          "detail": "Matched dense oracle within tolerance."
+        },
+        {
+          "case_id": "single_token_edge",
+          "passed": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "reason_code": null,
+          "detail": "Matched dense oracle within tolerance."
+        }
+      ],
+      "reason_code": null,
+      "summary": "All 6 differential & invariant cases passed."
+    },
+    "properties": {
+      "passed": true,
+      "num_examples_tested": 16,
+      "counterexample": null,
+      "max_abs_err": 2.4868995751603507e-14,
+      "reason_code": null,
+      "detail": "Passed 16 Hypothesis property examples."
+    },
+    "scaling": {
+      "passed": true,
+      "candidate_exponent": 0.2694,
+      "max_allowed_exponent": 1.25,
+      "candidate_max_delta_mb": 9.594,
+      "max_allowed_delta_mb": 35.0,
+      "measurements": [
+        {
+          "n": 1024,
+          "delta_mb": 6.562,
+          "peak_rss_mb": 32.719,
+          "baseline_rss_mb": 26.156,
+          "duration_seconds": 0.0066
+        },
+        {
+          "n": 2048,
+          "delta_mb": 7.797,
+          "peak_rss_mb": 33.875,
+          "baseline_rss_mb": 26.078,
+          "duration_seconds": 0.0256
+        },
+        {
+          "n": 3072,
+          "delta_mb": 8.672,
+          "peak_rss_mb": 34.812,
+          "baseline_rss_mb": 26.141,
+          "duration_seconds": 0.0554
+        },
+        {
+          "n": 4096,
+          "delta_mb": 9.594,
+          "peak_rss_mb": 35.719,
+          "baseline_rss_mb": 26.125,
+          "duration_seconds": 0.0977
+        }
+      ],
+      "naive_exponent": 1.8557,
+      "naive_measurements": [
+        {
+          "n": 1024,
+          "delta_mb": 33.641,
+          "peak_rss_mb": 59.453,
+          "baseline_rss_mb": 25.812,
+          "duration_seconds": 0.0078
+        },
+        {
+          "n": 2048,
+          "delta_mb": 116.734,
+          "peak_rss_mb": 142.578,
+          "baseline_rss_mb": 25.844,
+          "duration_seconds": 0.0322
+        },
+        {
+          "n": 3072,
+          "delta_mb": 252.578,
+          "peak_rss_mb": 278.469,
+          "baseline_rss_mb": 25.891,
+          "duration_seconds": 0.0696
+        },
+        {
+          "n": 4096,
+          "delta_mb": 442.609,
+          "peak_rss_mb": 468.547,
+          "baseline_rss_mb": 25.938,
+          "duration_seconds": 0.1343
+        }
+      ],
+      "reason_code": null,
+      "detail": "Peak RSS exponent=0.27 (limit <=1.25), delta@4096=9.6 MB (limit <=35.0 MB). Naive O(N^2) baseline: exponent=1.86, delta@4096=442.6 MB."
+    },
+    "mutations": {
+      "total": 8,
+      "killed": 6,
+      "survived": 2,
+      "kill_rate": 0.75,
+      "mutants": [
+        {
+          "mutant_id": "M01_DivToMult",
+          "operator": "DivToMult",
+          "line": 19,
+          "description": "Mutated division `/math.sqrt(d)` to multiplication `*math.sqrt(d)`.",
+          "killed": true,
+          "discriminator_layer": "differential_oracle",
+          "reason_code": "DIFFERENTIAL_MISMATCH"
+        },
+        {
+          "mutant_id": "M02_FlipCompareOp",
+          "operator": "FlipCompareOp",
+          "line": 21,
+          "description": "Flipped comparison `B < 1`.",
+          "killed": false,
+          "discriminator_layer": null,
+          "reason_code": null
+        },
+        {
+          "mutant_id": "M03_SubToAdd",
+          "operator": "SubToAdd",
+          "line": 28,
+          "description": "Mutated subtraction `r1 - r0` to addition.",
+          "killed": true,
+          "discriminator_layer": "differential_oracle",
+          "reason_code": "COMMAND_FAILED"
+        },
+        {
+          "mutant_id": "M04_DropUnaryMinus",
+          "operator": "DropUnaryMinus",
+          "line": 31,
+          "description": "Dropped negation in `-np.inf`.",
+          "killed": true,
+          "discriminator_layer": "differential_oracle",
+          "reason_code": "DIFFERENTIAL_MISMATCH"
+        },
+        {
+          "mutant_id": "M05_SubToAdd",
+          "operator": "SubToAdd",
+          "line": 40,
+          "description": "Mutated subtraction `c1 - c0` to addition.",
+          "killed": false,
+          "discriminator_layer": null,
+          "reason_code": null
+        },
+        {
+          "mutant_id": "M06_FlipCompareOp",
+          "operator": "FlipCompareOp",
+          "line": 68,
+          "description": "Flipped comparison `l_i > 0.0`.",
+          "killed": true,
+          "discriminator_layer": "differential_oracle",
+          "reason_code": "DIFFERENTIAL_MISMATCH"
+        },
+        {
+          "mutant_id": "M07_FlipCompareOp",
+          "operator": "FlipCompareOp",
+          "line": 37,
+          "description": "Flipped comparison `c0 > r0 + Br - 1`.",
+          "killed": true,
+          "discriminator_layer": "differential_oracle",
+          "reason_code": "DIFFERENTIAL_MISMATCH"
+        },
+        {
+          "mutant_id": "M08_CorruptAxis",
+          "operator": "CorruptAxis",
+          "line": 51,
+          "description": "Mutated `axis=1` to `axis=0`.",
+          "killed": true,
+          "discriminator_layer": "differential_oracle",
+          "reason_code": "COMMAND_FAILED"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Does not benchmark CUDA SRAM kernel throughput or GPU wall-clock speedup.",
+    "Verifies NumPy CPU algorithmic equivalence and O(N) vs O(N^2) peak host RSS scaling.",
+    "Replay mode freezes LLM token outputs in a committed cassette while executing sandbox, differential, Hypothesis, scaling, and mutation checks live.",
+    "Subprocess isolation uses scrubbed environment, RLIMIT_CPU/FSIZE/NOFILE, and a 50ms RSS watchdog, not a hardware VM or OS container."
+  ],
+  "receipt_json_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge/.paperforge/runs/f9ff9e3def30/receipt.json",
+  "receipt_markdown_path": "/Users/allanzhou/Downloads/ut coursework/sem7/cs378 aswe/paperforge/.paperforge/runs/f9ff9e3def30/receipt.md"
+}

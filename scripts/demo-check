@@ -1,20 +1,57 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -euo pipefail
 
-project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-cd "$project_root"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
 
-if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
-  echo "demo-check: repository must be clean" >&2
-  exit 2
+echo "=== PaperForge CS378 ASWE Defense Check ==="
+COMMIT_SHA="$(git rev-parse HEAD)"
+echo "Pinned commit: $COMMIT_SHA"
+
+if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
+  echo "ERROR: Working tree is not clean. Commit or stash changes before defense." >&2
+  git status --short >&2
+  exit 1
 fi
+echo "Working tree: CLEAN"
 
-export UV_CACHE_DIR="${PAPERLAB_UV_CACHE_DIR:-$project_root/.paperlab/uv-cache}"
+echo ""
+echo "[1/5] Static lint check (ruff)..."
+uv run --offline --no-sync ruff check .
 
-echo "PaperLab defense commit: $(git rev-parse HEAD)"
+echo ""
+echo "[2/5] Full offline test suite (security, verification, unit, UI, e2e)..."
 uv run --offline --no-sync pytest -q
-uv run --offline --no-sync paperlab demo transformer-attention
 
-echo "Claims: $project_root/docs/CLAIMS.md"
-echo "Decision: $project_root/docs/decisions/01-asymmetric-attention-oracle.md"
-echo "Limitations: $project_root/LIMITATIONS.md"
+echo ""
+echo "[3/5] Clean-tree strict offline replay of FlashAttention..."
+uv run --offline --no-sync paperforge run flash-attention --mode replay --strict --yes --require-clean
+
+echo ""
+echo "[4/5] Negative discriminator: naive O(N^2) attention MUST fail SCALING_VIOLATION..."
+set +e
+NAIVE_JSON="$(uv run --offline --no-sync paperforge audit flash-attention benchmarks/flash-attention/bad_implementations/naive_quadratic.py --no-mutations --json)"
+NAIVE_RC=$?
+set -e
+if [[ "$NAIVE_RC" -ne 1 ]] || ! echo "$NAIVE_JSON" | grep -q '"SCALING_VIOLATION"'; then
+  echo "ERROR: Expected naive_quadratic.py to exit 1 with SCALING_VIOLATION (rc=$NAIVE_RC)." >&2
+  echo "$NAIVE_JSON" >&2
+  exit 1
+fi
+echo "Confirmed rejection: naive_quadratic.py -> exit=$NAIVE_RC, SCALING_VIOLATION"
+
+echo ""
+echo "[5/5] Negative discriminator: cheating import MUST fail AST_POLICY_VIOLATION..."
+set +e
+CHEAT_JSON="$(uv run --offline --no-sync paperforge audit flash-attention benchmarks/flash-attention/bad_implementations/cheat_import.py --json)"
+CHEAT_RC=$?
+set -e
+if [[ "$CHEAT_RC" -ne 1 ]] || ! echo "$CHEAT_JSON" | grep -q '"AST_POLICY_VIOLATION"'; then
+  echo "ERROR: Expected cheat_import.py to exit 1 with AST_POLICY_VIOLATION (rc=$CHEAT_RC)." >&2
+  echo "$CHEAT_JSON" >&2
+  exit 1
+fi
+echo "Confirmed rejection: cheat_import.py -> exit=$CHEAT_RC, AST_POLICY_VIOLATION"
+
+echo ""
+echo "=== ALL PAPERFORGE DEFENSE CHECKS PASSED (commit $COMMIT_SHA) ==="

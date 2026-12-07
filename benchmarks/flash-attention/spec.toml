@@ -1,0 +1,33 @@
+schema_version = 1
+slug = "flash-attention"
+paper_id = "dao-2022-flashattention"
+paper_title = "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+claim_id = "tiled-online-softmax-exact-on-memory-v1"
+required_function = "flash_attention"
+signature_hint = "def flash_attention(q: np.ndarray, k: np.ndarray, v: np.ndarray, *, causal: bool = False, block_size: int = 32) -> np.ndarray:"
+atol = 1e-5
+rtol = 1e-4
+allowed_imports = ["numpy", "math", "typing"]
+forbidden_calls = ["scaled_dot_product_attention", "scipy", "torch", "jax", "einops"]
+forbid_full_attention_matrix = true
+
+invariants = [
+  "Matches exact float64 dense scaled dot-product attention within atol=1e-5, rtol=1e-4.",
+  "Handles non-divisible sequence lengths (N % block_size != 0) and N = 1.",
+  "Handles extreme score magnitudes (+/- 1e4) without NaN or Inf overflow.",
+  "Under causal=True, output row i is strictly invariant to perturbations of K[j], V[j] for all j > i.",
+  "Peak RSS delta scales sub-quadratically (exponent < 1.25, peak delta < 35 MB at N=4096, d=32)."
+]
+
+non_claims = [
+  "Does not benchmark CUDA SRAM kernel throughput or GPU wall-clock speedup.",
+  "Verifies NumPy CPU algorithmic equivalence and O(N) vs O(N^2) peak host RSS scaling."
+]
+
+[scaling]
+ns = [1024, 2048, 3072, 4096]
+d = 32
+batch_size = 1
+block_size = 64
+max_scaling_exponent = 1.25
+max_peak_delta_mb_at_max_n = 35.0

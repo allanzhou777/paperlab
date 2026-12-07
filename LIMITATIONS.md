@@ -1,30 +1,18 @@
-# Project limitations
+# Project Limitations & Honest Boundaries
 
-## Scientific scope
+## Scientific & Algorithmic Scope
 
-- PaperLab verifies four isolated mechanisms on two small fixed inputs per pack. It does not reproduce full training, benchmark results, generalization, throughput, or historical importance for any paper.
-- Finite fixtures and selected mutations can expose defects but cannot prove correctness for all matrices or implementations.
-- The `1e-9` tolerance has zero observed error across local macOS CPython 3.11-3.14 runs. Linux measurement remains pending, so the contract labels the tolerance provisional.
+- **CPU NumPy memory vs. GPU SRAM throughput:** `PaperForge` verifies mathematical equivalence, causal invariance, numerical stability under extreme logits, and host peak-RSS scaling (`O(N)` vs `O(N^2)`) in Python/NumPy. It does **not** compile CUDA/Triton kernels, measure GPU HBM/SRAM bandwidth, or reproduce end-to-end LLM training throughput.
+- **Single deep mechanism scope:** This submission focuses strictly on **FlashAttention** (`flash-attention`: tiled online softmax with causal masking) so every invariant, scaling boundary, and mutation check is deeply verified rather than spread thinly across shallow demos.
+- **Finite test coverage:** Deterministic fixtures, 16 Hypothesis property draws, and custom Red-Team probes falsify buggy implementations effectively, but cannot formally prove correctness across all floating-point inputs.
+- **AST mutation equivalence:** `mutator.py` generates up to 8 targeted semantic mutations per candidate. Defensive clamp branches that only fire on degenerate inputs not hit by deterministic fixtures can yield surviving mutants (`6/8 = 75%`).
 
-## Learning scope
+## Security & Isolation Boundaries
 
-- The reviewed workflow applies retrieval, prediction, worked calculation, feedback, reflection, and revisit scheduling. The project has not measured whether this workflow improves learning.
-- Numeric and multiple-choice responses can be checked against frozen answers. Free-form explanations and teach-back remain structured self-assessments; PaperLab does not certify mastery.
-- Socratic retry probes are question-type templates, not semantically generated follow-ups. The 0–5 display records evidence under explicit rules; it is not an inferred learner model.
-- The 1/3/7-day review intervals are transparent defaults, not a validated adaptive-learning algorithm.
-- Four architectural/mechanism packs are complete, but the abstraction has not been tested on a theoretical, systems, dataset, or scale-law paper.
+- **Subprocess sandbox vs. OS VM/container:** `sandbox/executor.py` isolates untrusted LLM code via `python -I`, scrubbed allowlisted environment variables (no API keys), `RLIMIT_CPU`/`RLIMIT_FSIZE`/`RLIMIT_NOFILE` (plus `RLIMIT_AS` on Linux), a 50ms RSS watchdog (`SIGKILL` to process group), path containment, and static `ast_guard.py` import/builtin blocking. This stops accidental reward-hacking, infinite loops, memory bombs, and env secret leakage, **but it is not a kernel-level VM/seccomp/Docker boundary** against a deliberately hostile Python interpreter exploit.
+- **Localhost UI:** `paperforge serve` binds to `127.0.0.1` by default without authentication and is intended solely for single-user local inspection and demo defense.
 
-## Trust and reproducibility
+## Agentic Replay & LLM Provider Scope
 
-- PaperLab runs only committed pack-local Python and rejects unknown executors, but it is not a sandbox. Do not use it for untrusted repositories or generated code.
-- Initial `uv sync --frozen` may need network access. The graded test and demo path is offline only after setup.
-- Sessions and run artifacts are local ignored state. Version 1 has no migration mechanism if their schema changes.
-
-## Catalog provenance
-
-- The private list Sutskever sent Carmack has not been publicly enumerated in a reliable source available to this project. The Carmack interview says “like 40” papers; the versioned Aman snapshot contains 26 visible resources. PaperLab treats these as curriculum provenance, not an authenticated official list.
-
-## Deferred product features
-
-- No PDF ingestion, arbitrary repository cloning, remote hosting, authentication, GPU scheduling, automatic threshold selection, or free-form LLM grading. The web interface is localhost-only and intentionally single-user.
-- Optional LLM follow-ups and pack-authoring assistance may be considered only after the deterministic reviewed workflow proves useful in actual study.
+- **Cassette replay vs. live variance:** `--mode replay --strict` replays recorded live Fireworks LLM turns deterministically while executing all sandbox checks, Hypothesis fuzzing, peak-RSS scaling, and AST mutations live. Passing replay proves verifier integrity and trajectory determinism for those recorded turns, not that a fresh live LLM call will converge in the exact same turn count on every seed.
+- **Setup vs. offline defense:** Initial `uv sync` requires network access to install pinned wheels. Once synced, `./scripts/demo-check` and `paperforge serve` run 100% offline.
